@@ -203,8 +203,10 @@ const GamePage = () => {
   // Field metadata from the VPS /products response (preserved by KGameShopProducts) is the primary schema.
   const [kgApi, setKgApi] = useState<{ game: string; fields: KgField[] | null } | null>(null);
   const selectedKgSlug = (GAME_CATEGORIES.find((g) => g.id === selectedGameCategory) as any)?.apiSlug || selectedGameCategory;
+  const isTelegramProduct = (selectedKgSlug || "").toLowerCase().includes("telegram");
   const kgFields = selectedIsKg
-    ? resolveKgFields(kgApi?.game === selectedKgSlug ? kgApi.fields : undefined, kgSchema?.fields)
+    ? resolveKgFields(kgApi?.game === selectedKgSlug ? kgApi.fields : undefined, kgSchema?.fields)?.map((field, index) =>
+        isTelegramProduct && index === 0 ? { ...field, label: "Telegram username", placeholder: "@username" } : field) ?? null
     : null;
   // Entered values keyed by API field key; shared by the Player Credentials section and the Quick Buy dialog.
   const [kgValues, setKgValues] = useState<Record<string, string>>(pending?.kgValues ?? {});
@@ -719,9 +721,11 @@ const GamePage = () => {
   // Clash of Clans uses a player tag or a Supercell ID (email)
   const isCoc = (cat: string | null | undefined) => cat === "Clash of Clans";
   const idLabel = (cat: string | null | undefined) =>
+    isTelegramProduct ? "Telegram username" :
     kgFields?.[0] ? kgFields[0].label :
     isCoc(cat) ? (cocIdType === "supercell" ? "Supercell ID (Email)" : "Player Tag") : "Player ID";
   const idPlaceholder = (cat: string | null | undefined) =>
+    isTelegramProduct ? "@username" :
     kgFields?.[0]?.placeholder ? kgFields[0].placeholder :
     isCoc(cat) ? (cocIdType === "supercell" ? "you@example.com" : "#XXXXXXXX") : "12345678";
   const serverLabel = kgFields?.[1]?.label ?? "Server ID";
@@ -738,6 +742,7 @@ const GamePage = () => {
   };
   // Noun used in the "Select ..." heading, per game
   const itemNoun = (cat: string | null | undefined) => {
+    if (isTelegramProduct) return "Stars and Premium";
     const c = (cat || "").toLowerCase();
     if (c.includes("clash of clans")) return "Items";
     if (c.includes("honor of kings") || c.includes("hok")) return "Tokens";
@@ -1026,8 +1031,8 @@ const GamePage = () => {
                   <Gamepad2 className="h-[18px] w-[18px] text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-display font-bold text-sm">Player Credentials</h3>
-                  <p className="text-[10px] text-muted-foreground">Enter your game account details</p>
+                  <h3 className="font-display font-bold text-sm">{isTelegramProduct ? "Telegram Account" : "Player Credentials"}</h3>
+                  <p className="text-[10px] text-muted-foreground">{isTelegramProduct ? "Enter your Telegram username" : "Enter your game account details"}</p>
                 </div>
               </div>
               {isCoc(selectedGame.id) && (
@@ -1172,7 +1177,7 @@ const GamePage = () => {
                   <Sparkles className="h-3.5 w-3.5 text-primary" />
                 </div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Diamonds will be sent instantly to your in-game mailbox after payment confirmation.
+                  {isTelegramProduct ? "Check your Telegram username carefully before confirming your purchase." : "Diamonds will be sent instantly to your in-game mailbox after payment confirmation."}
                 </p>
               </div>
 

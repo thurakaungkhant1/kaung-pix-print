@@ -31,3 +31,8 @@
 - [x] Dark premium page: hero banner, Starlight showcase, events, latest skins, calendar, data update information
 - [x] Details, filters, sorting, month navigation, loading/empty/error states; verified on phone + desktop as a guest
 - [ ] First automatic daily run with the new MLBBDex step — runs 07:00 Myanmar time; first data load was done by hand from the live API
+
+## Store package reset and Telegram wording
+- [x] Remove manual price without deleting product/order history; return to current saved MMK rate
+- [x] Telegram username, purchase reminder and Stars/Premium heading only on Telegram pages
+- [x] Verified phone/desktop with temporary admin and replayed package/rate writes; no real order or production price changes

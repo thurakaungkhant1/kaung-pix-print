@@ -8,6 +8,15 @@ export interface KGameShopProduct {
   bundle_summary?: string;
 }
 
+// Retain the product identity for existing orders, but stop treating it as a manual override.
+export function automaticKgPackage(product: KGameShopProduct, rate: number) {
+  const price = Math.round(product.price_usd * rate);
+  if (!Number.isFinite(rate) || rate <= 0 || !Number.isFinite(price) || price <= 0) {
+    throw new Error("A valid MMK rate and VPS price are required");
+  }
+  return { kgameshop_region: "auto", price, cost_price: price, name: product.name };
+}
+
 // Account-field schema comes from the server (kgameshop-order ?schema=<game>); never hardcode it here.
 export type KgOption = { value: string; label: string };
 export type KgField = { key: string; label: string; placeholder?: string; type?: string; required?: boolean; options?: KgOption[] };

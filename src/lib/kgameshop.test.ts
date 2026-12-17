@@ -1,5 +1,16 @@
 import { describe, expect, it } from "bun:test";
-import { kgFieldPayload, kgMissingField, normalizeKgFields, resolveKgFields } from "./kgameshop";
+import { automaticKgPackage, kgFieldPayload, kgMissingField, normalizeKgFields, resolveKgFields } from "./kgameshop";
+
+describe("Removing a store price override", () => {
+  const product = { product_id: "86", name: "86 Diamonds", price_usd: 1.25 };
+  it("restores the current rate price without deleting the product used by orders", () => {
+    expect(automaticKgPackage(product, 4500)).toEqual({ kgameshop_region: "auto", price: 5625, cost_price: 5625, name: "86 Diamonds" });
+    expect(automaticKgPackage(product, 5000).price).toBe(6250);
+  });
+  it("rejects an invalid rate rather than resetting a price to zero", () => {
+    for (const rate of [0, -1, NaN, Infinity]) expect(() => automaticKgPackage(product, rate)).toThrow();
+  });
+});
 
 const legacy = [{ key: "player_id", label: "Player ID" }];
 
