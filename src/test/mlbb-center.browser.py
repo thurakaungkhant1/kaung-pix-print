@@ -33,30 +33,25 @@ async def run(browser, name, viewport):
         await expect(dialog).to_be_hidden()
         print(f"[{name}] 2 ok: event details open and close")
 
-        star = page.get_by_role("region", name="Starlight Showcase")
+        star = page.get_by_role("region", name="Monthly Starlight")
         await expect(star.get_by_role("heading", name="Frostblade Duelist")).to_be_visible()
-        await expect(star.get_by_text("December 2026", exact=True)).to_be_visible()
+        await expect(star.get_by_text("Starlight · December 2026")).to_be_visible()
         await expect(star.get_by_role("button", name=re.compile("Kitsune's Shadow"))).to_be_visible()
         await star.screenshot(path=SHOTS / f"{name}-3-starlight.png")
         print(f"[{name}] 3 ok: Starlight showcase with previous Starlight skins")
 
         ev = page.get_by_role("region", name="Upcoming Events")
-        await expect(ev.get_by_role("listitem")).to_have_count(1)
-        await ev.get_by_role("button", name="Ended", exact=True).click()
-        await expect(ev.get_by_text("No events match these filters")).to_be_visible()
-        await ev.get_by_role("button", name="Show all events").click()
-        await expect(ev.get_by_role("listitem")).to_have_count(1)
-        await ev.get_by_role("button", name="Starlight", exact=True).click()
-        await expect(ev.get_by_role("listitem")).to_have_count(1)
-        await ev.get_by_label("Sort").select_option("name")
-        assert "sort=name" in page.url and "cat=starlight" in page.url
+        # Starlight lives in its own section; the data source lists no other event yet, so nothing is invented here.
+        await expect(ev.get_by_text("No events announced yet")).to_be_visible()
+        await expect(ev.get_by_role("listitem")).to_have_count(0)
+        await expect(ev.get_by_role("group", name="Event status")).to_have_count(0)
         await ev.screenshot(path=SHOTS / f"{name}-4-events.png")
-        print(f"[{name}] 4 ok: status and category filters, sorting and empty state work")
+        print(f"[{name}] 4 ok: events list shows a clean empty state instead of a repeated Starlight card")
 
         sk = page.get_by_role("region", name="Latest Skins")
-        await expect(sk.get_by_text("Showing 12 of 100 skins")).to_be_visible()
+        await expect(sk.get_by_text("Showing 8 of 100 skins")).to_be_visible()
         await sk.get_by_role("button", name="Show more skins").click()
-        await expect(sk.get_by_text("Showing 24 of 100 skins")).to_be_visible()
+        await expect(sk.get_by_text("Showing 16 of 100 skins")).to_be_visible()
         await sk.get_by_role("button", name="Supreme", exact=True).click()
         await expect(sk.get_by_text("Showing 1 of 1 skins")).to_be_visible()
         await sk.get_by_role("button", name="All rarities").click()
@@ -98,6 +93,8 @@ async def run(browser, name, viewport):
         await expect(info.get_by_role("link", name="MLBBDex public API")).to_be_visible()
         await expect(info.get_by_text("1 event · 100 skins received")).to_be_visible()
         await info.screenshot(path=SHOTS / f"{name}-8-info.png")
+        page_bg = await page.evaluate("getComputedStyle(document.querySelector('section[aria-label=\\'Featured event\\']').parentElement.parentElement).backgroundColor")
+        assert page_bg == "rgb(252, 253, 252)", f"Events page is not on the light background: {page_bg}"
         over = await page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
         assert over <= 0, f"page overflows horizontally by {over}px"
         print(f"[{name}] 7 ok: data source, update times and status shown; no horizontal overflow")

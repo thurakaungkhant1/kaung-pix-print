@@ -7,7 +7,6 @@ import { dayCountdown, type CenterEvent, type Trust } from "@/lib/mlbbCenter";
 /** Neutral stand-in when artwork is missing or fails to load (never an unrelated picture). */
 export const ArtFallback = ({ label, className }: { label?: string; className?: string }) => (
   <div className={cn("absolute inset-0 flex flex-col items-center justify-center gap-2 bg-secondary text-muted-foreground", className)}>
-    <div className="absolute inset-0 opacity-25" style={{ background: "var(--gradient-primary)" }} />
     <ImageOff className="relative h-7 w-7" aria-hidden />
     <span className="relative px-3 text-center text-[11px] font-semibold">{label ?? "Artwork not available"}</span>
   </div>
@@ -59,9 +58,9 @@ export const SmartImage = ({ src, alt, className, imgClassName, eager, fallbackL
 };
 
 const TRUST: Record<Trust, { label: string; title: string; icon: typeof BadgeCheck; cls: string }> = {
-  confirmed: { label: "Confirmed", title: "Confirmed by an official announcement", icon: BadgeCheck, cls: "border-accent/40 bg-accent/15 text-foreground" },
-  expected: { label: "Expected", title: "Not officially confirmed yet — dates may change", icon: AlertTriangle, cls: "border-highlight/40 bg-highlight/15 text-highlight" },
-  community: { label: "Community data", title: "From the community wiki, not an official announcement", icon: Users, cls: "border-border bg-background/70 text-muted-foreground" },
+  confirmed: { label: "Confirmed", title: "Confirmed by an official announcement", icon: BadgeCheck, cls: "border-primary/30 bg-primary/10 text-primary" },
+  expected: { label: "Expected", title: "Not officially confirmed yet — dates may change", icon: AlertTriangle, cls: "border-highlight/50 bg-highlight/20 text-foreground" },
+  community: { label: "Community data", title: "From the community wiki, not an official announcement", icon: Users, cls: "border-border bg-card/90 text-muted-foreground" },
 };
 
 export const TrustBadge = ({ trust, className }: { trust: Trust; className?: string }) => {
@@ -87,18 +86,14 @@ export const Countdown = ({ event, className }: { event: CenterEvent; className?
   if (!text) return null;
   return (
     <span className={cn("inline-flex items-center gap-1 text-[11px] font-semibold", className)}>
-      <Timer className="h-3.5 w-3.5 text-highlight" aria-hidden /> {text}
+      <Timer className="h-3.5 w-3.5 text-primary" aria-hidden /> {text}
     </span>
   );
 };
 
-export const SectionHeading = ({ eyebrow, title, description, action, id }: { eyebrow: string; title: string; description?: string; action?: React.ReactNode; id?: string }) => (
-  <div className="flex flex-wrap items-end justify-between gap-3">
-    <div className="min-w-0">
-      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-highlight">{eyebrow}</p>
-      <h2 id={id} className="mt-1 font-display text-2xl font-black tracking-tight lg:text-3xl">{title}</h2>
-      {description && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>}
-    </div>
+export const SectionHeading = ({ title, action, id }: { title: string; action?: React.ReactNode; id?: string }) => (
+  <div className="flex flex-wrap items-center justify-between gap-3">
+    <h2 id={id} className="font-display text-xl font-extrabold tracking-tight lg:text-2xl">{title}</h2>
     {action}
   </div>
 );
@@ -131,10 +126,9 @@ export const SortSelect = <T extends string>({ value, onChange, options, label }
 );
 
 export const EmptyState = ({ icon: Icon, title, text, action }: { icon: React.ComponentType<{ className?: string }>; title: string; text: string; action?: React.ReactNode }) => (
-  <div className="relative overflow-hidden rounded-3xl border border-dashed border-border bg-card/60 px-6 py-12 text-center">
-    <div className="pointer-events-none absolute inset-0" style={{ background: "var(--gradient-glow)" }} aria-hidden />
+  <div className="relative overflow-hidden rounded-3xl border border-dashed border-border bg-card px-6 py-10 text-center">
     <div className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-secondary">
-      <Icon className="h-6 w-6 text-highlight" />
+      <Icon className="h-6 w-6 text-primary" />
     </div>
     <p className="relative mt-4 font-display text-lg font-bold">{title}</p>
     <p className="relative mx-auto mt-1 max-w-md text-sm text-muted-foreground">{text}</p>

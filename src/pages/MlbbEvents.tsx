@@ -32,6 +32,8 @@ const MlbbEvents = () => {
   const eventsLoading = official.isLoading || dexEvents.isLoading;
   // One failed source still shows the other; the error state appears only when nothing could be loaded.
   const eventsError = (official.isError || dexEvents.isError) && events.length === 0;
+  // Starlight has its own section above, so it is not repeated in the events list.
+  const otherEvents = useMemo(() => events.filter((e) => e.category !== "starlight"), [events]);
   const featured = events.find((e) => eventStatus(e) !== "ended") ?? null;
 
   // Filters, sorting, the calendar month and the open details all live in the URL.
@@ -56,14 +58,14 @@ const MlbbEvents = () => {
   const openSkin = (s: DexSkin) => set({ skin: s.id, event: null });
 
   return (
-    <MobileLayout className="mlbb-center bg-background">
+    <MobileLayout className="bg-background">
       <div className="mx-auto max-w-7xl overflow-x-clip pb-28 lg:pb-12">
         <CenterHero event={featured} loading={eventsLoading} onDetails={openEvent} />
 
-        <div className="space-y-14 px-5 pt-10 lg:space-y-20 lg:px-8 lg:pt-14">
+        <div className="space-y-10 px-5 pt-8 lg:space-y-12 lg:px-8 lg:pt-10">
           <StarlightShowcase events={events} skins={skins} loading={eventsLoading || dexSkins.isLoading} onEvent={openEvent} onSkin={openSkin} />
           <EventsCollection
-            events={events}
+            events={otherEvents}
             loading={eventsLoading}
             error={eventsError}
             onRetry={() => { official.refetch(); dexEvents.refetch(); }}
@@ -101,7 +103,7 @@ const MlbbEvents = () => {
         </div>
       </div>
 
-      <MlbbEventDialog event={selectedEvent?.official ?? null} onClose={() => set({ event: null })} className="mlbb-center border-border bg-card" />
+      <MlbbEventDialog event={selectedEvent?.official ?? null} onClose={() => set({ event: null })} className="border-border bg-card" />
       <DexEventDialog event={selectedEvent && !selectedEvent.official ? selectedEvent : null} onClose={() => set({ event: null })} />
       <SkinDialog skin={selectedSkin} onClose={() => set({ skin: null })} />
     </MobileLayout>

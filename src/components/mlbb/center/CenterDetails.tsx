@@ -20,11 +20,11 @@ export const DexEventDialog = ({ event, onClose }: { event: CenterEvent | null; 
   const status = event ? eventStatus(event) : "upcoming";
   return (
     <Dialog open={!!event} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="mlbb-center max-h-[90vh] max-w-lg overflow-y-auto border-border bg-card p-0">
+      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto border-border bg-card p-0">
         {event && (
           <>
             <div className="relative flex justify-center overflow-hidden bg-secondary p-5">
-              {event.image && <SmartImage src={event.image} alt="" hideOnError className="absolute inset-0 bg-transparent" imgClassName="scale-125 opacity-40 blur-2xl" />}
+              {event.image && <SmartImage src={event.image} alt="" hideOnError className="absolute inset-0 bg-transparent" imgClassName="scale-125 opacity-30 blur-2xl" />}
               <SmartImage src={event.image} alt={`${event.title} artwork`} className="relative max-h-72 w-auto max-w-full rounded-2xl border border-border" imgClassName="max-h-72 w-auto object-contain" />
             </div>
             <div className="space-y-4 p-5 pt-1">
@@ -32,7 +32,7 @@ export const DexEventDialog = ({ event, onClose }: { event: CenterEvent | null; 
                 <div className="flex flex-wrap items-center gap-1.5">
                   <StatusBadge status={status} />
                   <TrustBadge trust={event.trust} />
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-highlight">{centerCategoryLabel(event.category)}</span>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary">{centerCategoryLabel(event.category)}</span>
                 </div>
                 <DialogTitle className="font-display text-xl leading-snug">{event.title}</DialogTitle>
                 <DialogDescription className="text-sm">
@@ -50,7 +50,7 @@ export const DexEventDialog = ({ event, onClose }: { event: CenterEvent | null; 
               <Countdown event={event} className="text-sm" />
               <div className="flex flex-wrap gap-2">
                 {status !== "ended" && (
-                  <button onClick={() => { onClose(); navigate(MLBB_TOPUP_ROUTE); }} className="inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-bold text-primary-foreground" style={{ background: "var(--gradient-primary)" }}>
+                  <button onClick={() => { onClose(); navigate(MLBB_TOPUP_ROUTE); }} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground hover:bg-accent">
                     <Gem className="h-4 w-4" /> Top Up Diamonds
                   </button>
                 )}
@@ -70,7 +70,7 @@ export const DexEventDialog = ({ event, onClose }: { event: CenterEvent | null; 
 
 export const SkinDialog = ({ skin, onClose }: { skin: DexSkin | null; onClose: () => void }) => (
   <Dialog open={!!skin} onOpenChange={(o) => !o && onClose()}>
-    <DialogContent className="mlbb-center max-h-[90vh] max-w-xl overflow-y-auto border-border bg-card p-0">
+    <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto border-border bg-card p-0">
       {skin && (
         <>
           <SmartImage src={skin.image_url} alt={`${skin.name} artwork`} className="aspect-video w-full" />
@@ -89,7 +89,7 @@ export const SkinDialog = ({ skin, onClose }: { skin: DexSkin | null; onClose: (
               <Row label="Rarity">{skin.rarity ?? "Not listed"}</Row>
               <Row label="Series">{skin.series ?? "Not listed"}</Row>
               <Row label="Release">
-                <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5 text-highlight" aria-hidden /> {releaseLabel(skin.release) ?? "Not listed"}</span>
+                <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5 text-primary" aria-hidden /> {releaseLabel(skin.release) ?? "Not listed"}</span>
               </Row>
             </dl>
             <p className="text-xs text-muted-foreground">Community data from Mobile Legends Wiki via MLBBDex. Artwork © Moonton and respective rights holders.</p>

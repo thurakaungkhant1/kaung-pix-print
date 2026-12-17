@@ -8,7 +8,7 @@ import { SectionHeading } from "./parts";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const dot = (category: string) =>
-  category === "starlight" ? "bg-highlight" : category === "skin_release" ? "bg-accent" : category === "collector" ? "bg-primary" : "bg-foreground/70";
+  category === "starlight" ? "bg-highlight" : category === "skin_release" ? "bg-primary/60" : category === "collector" ? "bg-primary" : "bg-foreground/60";
 
 interface Props {
   month: string;
@@ -38,8 +38,8 @@ const EventCalendar = ({ month, day, events, skins, onMonth, onDay, onEvent, onS
   const dayNumber = (k: string) => Number(k.slice(8));
 
   return (
-    <section aria-labelledby="calendar-heading" className="space-y-5">
-      <SectionHeading id="calendar-heading" eyebrow="Calendar" title="Event Calendar" description="Events on the days they run, and skins on their exact release day. Tap a day to see what's on." />
+    <section aria-labelledby="calendar-heading" className="space-y-4">
+      <SectionHeading id="calendar-heading" title="Event Calendar" />
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr] lg:gap-6">
         <div className="rounded-3xl border border-border bg-card p-3 lg:p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
@@ -68,11 +68,11 @@ const EventCalendar = ({ month, day, events, skins, onMonth, onDay, onEvent, onS
                   aria-label={`${dayNumber(k)} ${monthLabel(month)}${items.length ? `, ${items.length} item${items.length > 1 ? "s" : ""}` : ", nothing listed"}`}
                   className={cn(
                     "flex min-h-[48px] flex-col items-center justify-start gap-1 rounded-xl border p-1.5 text-xs transition-colors lg:min-h-[64px] lg:items-start",
-                    active ? "border-primary bg-primary/20" : items.length ? "border-border bg-secondary hover:border-primary/60" : "border-transparent hover:bg-secondary/60",
-                    k === today && !active && "border-highlight/60",
+                    active ? "border-primary bg-primary/10" : items.length ? "border-transparent bg-secondary hover:border-primary/50" : "border-transparent hover:bg-secondary/60",
+                    k === today && !active && "border-primary/50",
                   )}
                 >
-                  <span className={cn("font-semibold tabular-nums", k === today ? "text-highlight" : items.length ? "text-foreground" : "text-muted-foreground")}>{dayNumber(k)}</span>
+                  <span className={cn("font-semibold tabular-nums", k === today ? "text-primary" : items.length ? "text-foreground" : "text-muted-foreground")}>{dayNumber(k)}</span>
                   <span className="flex flex-wrap justify-center gap-0.5 lg:justify-start">
                     {cats.slice(0, 3).map((c) => <span key={c} className={cn("h-1.5 w-1.5 rounded-full", dot(c))} />)}
                   </span>
@@ -90,7 +90,7 @@ const EventCalendar = ({ month, day, events, skins, onMonth, onDay, onEvent, onS
         <div className="rounded-3xl border border-border bg-card p-4 lg:p-5">
           <div className="flex items-center justify-between gap-2">
             <p className="font-display text-base font-bold">{selectedDay ? `${dayNumber(selectedDay)} ${monthLabel(month)}` : `All of ${monthLabel(month)}`}</p>
-            {selectedDay && <button onClick={() => onDay(null)} className="text-xs font-semibold text-highlight hover:underline">Show whole month</button>}
+            {selectedDay && <button onClick={() => onDay(null)} className="text-xs font-semibold text-primary hover:underline">Show whole month</button>}
           </div>
           {listed.length === 0 ? (
             <div className="mt-4 flex flex-col items-center rounded-2xl border border-dashed border-border px-4 py-8 text-center">
