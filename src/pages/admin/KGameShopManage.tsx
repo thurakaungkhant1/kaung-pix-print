@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Cloud, Loader2, Package, Pencil, RefreshCw, Search, Trash2, XCircle } from "lucide-react";
 import MobileLayout from "@/components/MobileLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,6 +19,7 @@ type SavedProduct = { id: number; name: string; price: number; cost_price?: numb
 
 const KGameShopManage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const { enabled: kgameshopOn, setFlag: setKgameshopFlag, loading } = useFeatureFlag(KGAMESHOP_FLAG, false);
   const { enabled: mergeOn, setFlag: setMergeFlag } = useFeatureFlag(KGAMESHOP_MERGE_FLAG, true);
@@ -66,6 +67,8 @@ const KGameShopManage = () => {
       if (!response.ok || body?.ok === false) throw new Error(body?.message || body?.error || `Request failed (${response.status})`);
       const list = Array.isArray(body) ? body : Array.isArray(body?.games) ? body.games : Array.isArray(body?.data) ? body.data : [];
       setGames(list.map((game: any) => ({ game: String(game.game), name: String(game.name), category: game.category, icon: game.icon })));
+      const requested = list.find((game: ApiGame) => game.game === searchParams.get("g"));
+      if (requested) setSelectedGame(requested);
       setResult({ ok: true, message: `Connected. ${list.length} games received.` });
     } catch (error: any) {
       setResult({ ok: false, message: error?.message || "Could not reach VPS game API" });

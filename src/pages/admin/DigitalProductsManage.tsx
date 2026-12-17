@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import MobileLayout from "@/components/MobileLayout";
+import DigitalVpsAdminEntries from "@/components/DigitalVpsAdminEntries";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 
 interface Product {
@@ -316,6 +317,7 @@ const DigitalProductsManage = () => {
 
 
       <div className="max-w-screen-md mx-auto p-4 space-y-3">
+        <DigitalVpsAdminEntries />
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input

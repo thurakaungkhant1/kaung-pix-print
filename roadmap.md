@@ -12,3 +12,9 @@
 - [ ] Redeploy stricter sync (year + event-name checks) — blocked: backend paused
 
 - [ ] KGameShop dynamic backend: connect `_shared/kgameshop-fields.ts` to `kgameshop-order` (V2 nested `fields`, skip unsupported player check). Waits on owner approval, because saving backend code deploys it, and on VPS confirmation that POST /order accepts nested `fields`.
+
+## Digital product placement
+- [x] Partition BIGO/Telegram into Shop Digital using original VPS identities
+- [x] Keep shared checkout and admin package editor
+- [x] Verify mobile/desktop listing, options/prices and checkout selection with current VPS responses replayed; admin links checked with simulated role
+- [ ] Paid order submission/automatic fulfillment verification — not performed; waits on owner-approved real purchase

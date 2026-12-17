@@ -9,3 +9,12 @@ export const mobileLegendsFirst = <T extends { category_key?: string; id?: strin
   ...list.filter(isMobileLegendsGame),
   ...list.filter((g) => !isMobileLegendsGame(g)),
 ];
+
+/** Storefront placement only: stable VPS keys stay unchanged for pricing and orders. */
+export const isDigitalVpsProduct = (item: { category_key?: string; game?: string; id?: string }) =>
+  ["k-bigo", "k-telegram"].includes((item.category_key ?? item.game ?? item.id ?? "").toLowerCase());
+
+export const partitionStoreCatalog = <T extends { category_key?: string; game?: string; id?: string }>(items: T[]) => ({
+  games: items.filter((item) => !isDigitalVpsProduct(item)),
+  digitalProducts: items.filter(isDigitalVpsProduct),
+});

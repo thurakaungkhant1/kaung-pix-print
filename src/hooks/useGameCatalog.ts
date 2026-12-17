@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { isMobileLegendsGame, mobileLegendsFirst } from "@/lib/gameOrder";
+import { isMobileLegendsGame, mobileLegendsFirst, partitionStoreCatalog } from "@/lib/gameOrder";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface GameCatalogItem {
@@ -129,5 +129,6 @@ export const useGameCatalog = (includeInactive = false) => {
     load();
   }, [load]);
 
-  return { games, loading, error, source, reload: load };
+  const catalog = partitionStoreCatalog(games);
+  return { ...catalog, allItems: games, loading, error, source, reload: load };
 };

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import DigitalVpsAdminEntries from "@/components/DigitalVpsAdminEntries";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -176,6 +177,7 @@ const DigitalCategoriesManage = () => {
       </header>
 
       <div className="max-w-screen-md mx-auto p-4 space-y-4">
+        <DigitalVpsAdminEntries />
         <Card className="bg-emerald-500/10 border-emerald-500/30">
           <CardContent className="p-4 flex items-center gap-3">
             <Package className="h-8 w-8 text-emerald-500" />
