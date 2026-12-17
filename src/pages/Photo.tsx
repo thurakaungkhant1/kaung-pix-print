@@ -137,7 +137,7 @@ const Photo = () => {
 
     // 1) Fast initial fetch: first 12 albums for instant display
     const firstBatch = await supabase
-      .from("photos")
+      .rpc("gallery_photos")
       .select(SELECT_COLS)
       .order("created_at", { ascending: false })
       .range(0, 11);
@@ -154,7 +154,7 @@ const Photo = () => {
       if (firstBatch.data.length === 12) {
         const fetchPage = async (from: number, to: number) => {
           const { data, error } = await supabase
-            .from("photos")
+            .rpc("gallery_photos")
             .select(SELECT_COLS)
             .order("created_at", { ascending: false })
             .range(from, to);

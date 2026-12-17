@@ -43,6 +43,13 @@
       "when": 1797480671040,
       "tag": "0005_protect_photo_download_links",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797481134050,
+      "tag": "0006_gallery_photos_function_admin_only_table",
+      "breakpoints": true
     }
   ]
 }

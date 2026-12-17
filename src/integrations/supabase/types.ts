@@ -3075,17 +3075,18 @@ export type Database = {
         Args: { _topic: string }
         Returns: boolean
       }
-      delete_email: {
-        Args: { message_id: number; queue_name: string }
-        Returns: boolean
-      }
-      email_queue_dispatch: {
+      gallery_photos: {
         Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      enqueue_email: {
-        Args: { payload: Json; queue_name: string }
-        Returns: number
+        Returns: {
+          category: string
+          client_name: string
+          created_at: string
+          file_size: number
+          id: number
+          preview_image: string
+          requires_pin: boolean
+          shooting_date: string
+        }[]
       }
       generate_referral_code: {
         Args: Record<PropertyKey, never>
@@ -3132,15 +3133,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
-      move_to_dlq: {
-        Args: {
-          dlq_name: string
-          message_id: number
-          payload: Json
-          source_queue: string
-        }
-        Returns: number
-      }
       purchase_kg_reseller: {
         Args: {
           p_discount_mmk: number
@@ -3170,14 +3162,6 @@ export type Database = {
         Returns: {
           new_balance: number
           order_id: string
-        }[]
-      }
-      read_email_batch: {
-        Args: { batch_size: number; queue_name: string; vt: number }
-        Returns: {
-          message: Json
-          msg_id: number
-          read_ct: number
         }[]
       }
       search_public_profiles: {

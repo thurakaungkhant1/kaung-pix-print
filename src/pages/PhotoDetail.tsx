@@ -68,7 +68,7 @@ const PhotoDetail = () => {
   const loadPhoto = async () => {
     const photoId = parseInt(id!);
     const { data, error } = await supabase
-      .from("photos")
+      .rpc("gallery_photos")
       .select("id, client_name, file_size, preview_image, shooting_date, requires_pin")
       .eq("id", photoId)
       .single();

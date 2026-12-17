@@ -146,7 +146,7 @@ const Home = () => {
   useEffect(() => { localStorage.setItem("hasSeenOnboarding", "true"); }, []);
 
   useEffect(() => {
-    supabase.from('photos').select('id, client_name, file_size, preview_image, category, created_at').order('created_at', { ascending: false }).limit(6)
+    supabase.rpc('gallery_photos').select('id, client_name, file_size, preview_image, category, created_at').order('created_at', { ascending: false }).limit(6)
       .then(({ data }) => { if (data) setRecentPhotos(data); setPhotosLoading(false); });
     supabase.from('promotional_banners').select('*').eq('is_active', true).order('display_order', { ascending: true })
       .then(({ data }) => {

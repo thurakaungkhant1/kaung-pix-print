@@ -81,9 +81,16 @@ const Favourite = () => {
     if (!user) return;
     const { data } = await supabase
       .from("favourite_photos")
-      .select("photo_id, photos(id, client_name, file_size, preview_image)")
+      .select("photo_id")
       .eq("user_id", user.id);
-    if (data) setPhotos(data.map((f: any) => f.photos).filter(Boolean));
+    const ids = (data ?? []).map((f) => f.photo_id);
+    if (ids.length === 0) { setPhotos([]); return; }
+    // Albums are read through the gallery list, which never includes download links.
+    const { data: albums } = await supabase
+      .rpc("gallery_photos")
+      .select("id, client_name, file_size, preview_image")
+      .in("id", ids);
+    if (albums) setPhotos(albums as any);
   };
 
   const gameItems = useMemo(
