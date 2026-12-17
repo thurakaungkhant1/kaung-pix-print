@@ -18,6 +18,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { MusicProvider } from "@/contexts/MusicContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import PublicRoute from "@/components/PublicRoute";
 import MessageNotifier from "@/components/MessageNotifier";
 import FriendRequestNotifier from "@/components/FriendRequestNotifier";
 import OrderApprovalNotifier from "@/components/OrderApprovalNotifier";
@@ -235,9 +236,9 @@ const App = () => {
                 <Route
                   path="/"
                   element={
-                    <ProtectedRoute>
+                    <PublicRoute>
                       <Home />
-                    </ProtectedRoute>
+                    </PublicRoute>
                   }
                 />
                 <Route
@@ -283,17 +284,17 @@ const App = () => {
                 <Route
                   path="/category/:category"
                   element={
-                    <ProtectedRoute>
+                    <PublicRoute>
                       <CategoryProducts />
-                    </ProtectedRoute>
+                    </PublicRoute>
                   }
                 />
                 <Route
                   path="/game"
                   element={
-                    <ProtectedRoute>
+                    <PublicRoute>
                       <GamePage />
-                    </ProtectedRoute>
+                    </PublicRoute>
                   }
                 />
                 <Route
@@ -396,7 +397,7 @@ const App = () => {
                     </ProtectedAdminRoute>
                   }
                 />
-                <Route path="/mlbb-events" element={<ProtectedRoute><MlbbEvents /></ProtectedRoute>} />
+                <Route path="/mlbb-events" element={<PublicRoute><MlbbEvents /></PublicRoute>} />
 
                 <Route
                   path="/admin/notifications"

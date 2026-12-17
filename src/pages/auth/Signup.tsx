@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { safeRedirect } from "@/lib/pendingCheckout";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,9 @@ import { motion } from "framer-motion";
 
 const Signup = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  // Where the visitor was headed (e.g. the checkout they started as a guest)
+  const redirectTo = safeRedirect(searchParams.get("redirectTo"));
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState("");
@@ -92,7 +96,7 @@ const Signup = () => {
         description: "Your account is ready",
       });
 
-      navigate("/", { replace: true });
+      navigate(redirectTo ?? "/", { replace: true });
     } catch (error: any) {
       console.log("SIGNUP ERROR:", error);
       toast({
@@ -219,7 +223,7 @@ const Signup = () => {
 
           <p className="text-center text-sm text-muted-foreground mt-6">
             Already have an account?{" "}
-            <Link to="/auth/login" className="text-primary font-semibold hover:underline">
+            <Link to={redirectTo ? `/auth/login?redirectTo=${encodeURIComponent(redirectTo)}` : "/auth/login"} className="text-primary font-semibold hover:underline">
               Sign in
             </Link>
           </p>

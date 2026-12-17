@@ -145,9 +145,14 @@ const Home = () => {
 
   useEffect(() => { localStorage.setItem("hasSeenOnboarding", "true"); }, []);
 
+  // The photo gallery is for signed-in customers only, so guests skip the request.
   useEffect(() => {
+    if (!user) { setPhotosLoading(false); return; }
     supabase.rpc('gallery_photos').select('id, client_name, file_size, preview_image, category, created_at').order('created_at', { ascending: false }).limit(6)
       .then(({ data }) => { if (data) setRecentPhotos(data); setPhotosLoading(false); });
+  }, [user?.id]);
+
+  useEffect(() => {
     supabase.from('promotional_banners').select('*').eq('is_active', true).order('display_order', { ascending: true })
       .then(({ data }) => {
         if (data) {

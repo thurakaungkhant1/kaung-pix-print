@@ -8,6 +8,7 @@ import { Loader2, Mail, Lock, Eye, EyeOff, AlertCircle } from "lucide-react";
 import MobileLayout from "@/components/MobileLayout";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
+import { safeRedirect } from "@/lib/pendingCheckout";
 import { classifyLoginError, logLoginError, probeAuthServer, type LoginFailure } from "@/lib/loginDiagnostics";
 
 async function signIn(email: string, password: string) {
@@ -26,10 +27,7 @@ const Login = () => {
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
 
-  const requestedRedirect = searchParams.get("redirectTo");
-  const redirectTo = requestedRedirect?.startsWith("/") && !requestedRedirect.startsWith("//")
-    ? requestedRedirect
-    : null;
+  const redirectTo = safeRedirect(searchParams.get("redirectTo"));
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -183,7 +181,7 @@ const Login = () => {
             <Button
               type="button"
               variant="ghost"
-              onClick={() => navigate("/auth/signup")}
+              onClick={() => navigate(redirectTo ? `/auth/signup?redirectTo=${encodeURIComponent(redirectTo)}` : "/auth/signup")}
               className="w-full h-12 rounded-full text-sm font-semibold"
             >
               New here? <span className="text-primary ml-1">Create an account</span>

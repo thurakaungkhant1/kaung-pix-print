@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { clearPendingCheckout, loginUrl, readPendingCheckout, savePendingCheckout } from "@/lib/pendingCheckout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePremiumMembership } from "@/hooks/usePremiumMembership";
 import ReviewSection from "@/components/ReviewSection";
@@ -74,7 +75,9 @@ const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
-  const [quantity, setQuantity] = useState(1);
+  // Quantity / plan a guest picked before being sent to sign in
+  const [pendingBuy] = useState(() => readPendingCheckout<{ quantity: number; planId: string | null }>(`/product/${id}`));
+  const [quantity, setQuantity] = useState(pendingBuy?.quantity && pendingBuy.quantity > 0 ? pendingBuy.quantity : 1);
   const [isFavourite, setIsFavourite] = useState(false);
   const [loading, setLoading] = useState(true);
   const [purchasing, setPurchasing] = useState(false);
@@ -99,6 +102,8 @@ const ProductDetail = () => {
   const unitPrice = isDigital && selectedPlan ? Number(selectedPlan.price) : (product?.price || 0);
 
   const isLocked = product?.is_premium && !isPremium;
+
+  useEffect(() => { if (user && pendingBuy) clearPendingCheckout(); }, [user, pendingBuy]);
 
   useEffect(() => {
     loadProduct();
@@ -142,7 +147,10 @@ const ProductDetail = () => {
           .order("sort_order", { ascending: true });
         const list = (planRows || []) as Plan[];
         setPlans(list);
-        if (list.length > 0) setSelectedPlanId(list[0].id);
+        if (list.length > 0) {
+          const keep = pendingBuy?.planId && list.some((p) => p.id === pendingBuy.planId);
+          setSelectedPlanId((cur) => cur ?? (keep ? pendingBuy!.planId : list[0].id));
+        }
       }
     }
     setLoading(false);
@@ -197,10 +205,10 @@ const ProductDetail = () => {
     if (!user) {
       toast({
         title: "Login required",
-        description: "Please login to place an order",
-        variant: "destructive",
+        description: "Your selection is saved. Sign in to review and confirm your order.",
       });
-      navigate("/auth/login");
+      savePendingCheckout(`/product/${id}`, { quantity, planId: selectedPlanId });
+      navigate(loginUrl(`/product/${id}`));
       return;
     }
 

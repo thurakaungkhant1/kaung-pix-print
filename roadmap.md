@@ -18,3 +18,10 @@
 - [x] Keep shared checkout and admin package editor
 - [x] Verify mobile/desktop listing, options/prices and checkout selection with current VPS responses replayed; admin links checked with simulated role
 - [ ] Paid order submission/automatic fulfillment verification — not performed; waits on owner-approved real purchase
+
+## Guest browsing + login before checkout
+- [x] Public storefront routes (Home, Game, Shop, category, product, MLBB events); account/admin pages stay protected
+- [x] Guest Buy -> login/sign-up with selection saved and order review reopened after sign-in
+- [x] Guests may read the four storefront switches (feature_flags policy)
+- [x] Verified phone + desktop as guest and as a temporary customer; no order placed
+- [ ] Real paid order after guest -> sign-in — not performed; waits on owner-approved purchase

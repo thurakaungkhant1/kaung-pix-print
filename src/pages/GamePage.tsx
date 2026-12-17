@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { clearPendingCheckout, loginUrl, readPendingCheckout, savePendingCheckout } from "@/lib/pendingCheckout";
 import MobileLayout from "@/components/MobileLayout";
 import AnimatedPage from "@/components/animations/AnimatedPage";
 import { motion } from "framer-motion";
@@ -111,10 +112,29 @@ const matchesOperator = (productName: string, operator: string) => {
   return n.startsWith(o + " ") || n.startsWith(o + "-") || n === o;
 };
 
+interface PendingGameCheckout {
+  category: string | null;
+  product: any;
+  gameId: string;
+  serverId: string;
+  cocIdType: "tag" | "supercell";
+  phoneNumber: string;
+  kgValues: Record<string, string>;
+}
 
 const GamePage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  // Selection a guest made before being sent to sign in; restored once here, never auto-ordered.
+  const pendingRef = useRef<PendingGameCheckout | null>(null);
+  const pendingInit = useRef(false);
+  if (!pendingInit.current) {
+    pendingInit.current = true;
+    const saved = readPendingCheckout<PendingGameCheckout>("/game");
+    pendingRef.current = saved && (saved.category || null) === (searchParams.get("g") || null) ? saved : null;
+  }
+  const pending = pendingRef.current;
   const [digitalCats, setDigitalCats] = useState<{ id: string; name: string; icon: string | null }[]>([]);
   const { enabled: mobileServicesEnabled } = useFeatureFlag("mobile_services", true);
   const { enabled: digitalProductsEnabled } = useFeatureFlag("digital_products", true);
@@ -150,11 +170,11 @@ const GamePage = () => {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [descExpanded, setDescExpanded] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [gameId, setGameId] = useState("");
-  const [serverId, setServerId] = useState("");
-  const [cocIdType, setCocIdType] = useState<"tag" | "supercell">("tag");
+  const [gameId, setGameId] = useState(pending?.gameId ?? "");
+  const [serverId, setServerId] = useState(pending?.serverId ?? "");
+  const [cocIdType, setCocIdType] = useState<"tag" | "supercell">(pending?.cocIdType ?? "tag");
 
-  const [phoneNumber, setPhoneNumber] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState(pending?.phoneNumber ?? "");
   const [purchasing, setPurchasing] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string>(() => localStorage.getItem("shopActiveTab") || "games");
   const [selectedGameCategory, setSelectedGameCategory] = useState<string | null>(() => localStorage.getItem("shopGameCat"));
@@ -187,7 +207,7 @@ const GamePage = () => {
     ? resolveKgFields(kgApi?.game === selectedKgSlug ? kgApi.fields : undefined, kgSchema?.fields)
     : null;
   // Entered values keyed by API field key; shared by the Player Credentials section and the Quick Buy dialog.
-  const [kgValues, setKgValues] = useState<Record<string, string>>({});
+  const [kgValues, setKgValues] = useState<Record<string, string>>(pending?.kgValues ?? {});
   const kgFieldBody = () => kgFieldPayload(kgFields ?? [], kgValues);
   const kgFieldsKey = JSON.stringify(kgFields);
 
@@ -197,6 +217,8 @@ const GamePage = () => {
     setNameCheckError({});
     setNameCheckResult(null);
     // Only check once every required field is filled (and the first ID is long enough to be real).
+    // Name lookup runs for signed-in buyers; a guest's IDs are kept and checked right after sign-in.
+    if (!user) { setNameCheckLoading(false); return; }
     const first = kgFields[0];
     if (!first || kgMissingField(kgFields, kgValues) || (kgValues[first.key] || "").trim().length < 4) { setNameCheckLoading(false); return; }
     let cancelled = false;
@@ -218,7 +240,7 @@ const GamePage = () => {
       }
     }, 900);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [kgValues, kgFieldsKey, selectedGameCategory, selectedIsKg]);
+  }, [kgValues, kgFieldsKey, selectedGameCategory, selectedIsKg, user?.id]);
 
   // Auto check the in-game name whenever the player enters valid credentials
   useEffect(() => {
@@ -271,7 +293,6 @@ const GamePage = () => {
 
   const [filterLoading, setFilterLoading] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number>(0);
-  const { user } = useAuth();
   const { toast } = useToast();
   
 
@@ -449,15 +470,34 @@ const GamePage = () => {
     return products;
   };
 
+  // Guest pressed Buy: keep everything they chose, then show the sign-in screen. No order is created here.
+  const sendGuestToLogin = (product: Product) => {
+    const inGame = activeCategory !== "mobile" && selectedGameCategory;
+    savePendingCheckout<PendingGameCheckout>("/game", {
+      category: inGame ? selectedGameCategory : searchParams.get("g") || null,
+      product, gameId, serverId, cocIdType, phoneNumber, kgValues,
+    });
+    const returnTo = inGame
+      ? `/game?g=${encodeURIComponent(selectedGameCategory!)}`
+      : `${window.location.pathname}${window.location.search}`;
+    toast({ title: "Sign in to continue", description: "Your selection is saved. Sign in to review and confirm your order." });
+    navigate(loginUrl(returnTo));
+  };
+
+  // After sign-in, reopen the order review with the saved package; the buyer still has to confirm.
+  useEffect(() => {
+    const saved = pendingRef.current;
+    if (!saved || !user || loading) return;
+    pendingRef.current = null;
+    clearPendingCheckout();
+    if (!saved.product) return;
+    const fresh = saved.product.kg ? null : products.find((x) => x.id === saved.product.id);
+    setSelectedProduct((fresh || saved.product) as Product);
+    setShowPurchaseDialog(true);
+  }, [user, loading, products]);
+
   const handleBuyClick = (product: Product) => {
-    if (!user) {
-      toast({
-        title: "Login required",
-        description: "Please login to make a purchase",
-        variant: "destructive",
-      });
-      return;
-    }
+    if (!user) return sendGuestToLogin(product);
     setSelectedProduct(product);
     setShowPurchaseDialog(true);
     setGameId("");
@@ -812,16 +852,13 @@ const GamePage = () => {
   };
 
   const handleSelectPackage = (product: Product) => {
-    if (!user) {
-      toast({ title: "Login required", description: "Please login to make a purchase", variant: "destructive" });
-      return;
-    }
     if (kgFields) {
       const missing = kgMissingField(kgFields, kgValues);
       if (missing) {
         toast({ title: `${missing.label} required`, description: `Please enter your ${missing.label}`, variant: "destructive" });
         return;
       }
+      if (!user) return sendGuestToLogin(product);
       setSelectedProduct(product);
       setShowPurchaseDialog(true);
       return;
@@ -834,6 +871,7 @@ const GamePage = () => {
       toast({ title: "Server ID required", description: "Please enter your Server ID", variant: "destructive" });
       return;
     }
+    if (!user) return sendGuestToLogin(product);
     setSelectedProduct(product);
     setShowPurchaseDialog(true);
   };
