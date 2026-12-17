@@ -401,6 +401,7 @@ const MlbbEventsManage = () => {
 
       <MlbbEventDialog
         event={preview}
+        previewOnly
         onClose={() => setPreview(null)}
         className="[&>button:last-child]:right-3 [&>button:last-child]:top-3 [&>button:last-child]:z-10 [&>button:last-child]:rounded-full [&>button:last-child]:bg-background/90 [&>button:last-child]:p-1.5 [&>button:last-child]:opacity-100 [&>button:last-child]:shadow-md"
       />

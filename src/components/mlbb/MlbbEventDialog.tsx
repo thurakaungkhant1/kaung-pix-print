@@ -8,7 +8,7 @@ import {
 } from "@/lib/mlbbEvents";
 import { EventArtwork, LiveCountdown, StatusBadge, VerificationBadge } from "./MlbbEventCard";
 
-const MlbbEventDialog = ({ event, onClose, className }: { event: MlbbEvent | null; onClose: () => void; className?: string }) => {
+const MlbbEventDialog = ({ event, onClose, className, previewOnly = false }: { event: MlbbEvent | null; onClose: () => void; className?: string; previewOnly?: boolean }) => {
   const navigate = useNavigate();
   const status = event ? eventStatus(event) : "upcoming";
   return (
@@ -55,7 +55,7 @@ const MlbbEventDialog = ({ event, onClose, className }: { event: MlbbEvent | nul
 
               <div className="flex flex-wrap gap-2">
                 {event.show_topup && status !== "ended" && (
-                  <Button onClick={() => navigate(MLBB_TOPUP_ROUTE)} className="rounded-full"><Gem className="mr-1.5 h-4 w-4" /> Top Up Diamonds</Button>
+                  <Button disabled={previewOnly} onClick={() => { onClose(); navigate(MLBB_TOPUP_ROUTE); }} className="rounded-full"><Gem className="mr-1.5 h-4 w-4" /> Top Up Diamonds</Button>
                 )}
                 {event.source_url && (
                   <Button asChild variant="outline" className="rounded-full">
@@ -65,6 +65,9 @@ const MlbbEventDialog = ({ event, onClose, className }: { event: MlbbEvent | nul
                   </Button>
                 )}
               </div>
+              {previewOnly && event.show_topup && status !== "ended" && (
+                <p className="text-xs text-muted-foreground">Preview only — top-up navigation is disabled to keep your unsaved event.</p>
+              )}
             </div>
           </>
         )}
