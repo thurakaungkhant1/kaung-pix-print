@@ -20,6 +20,7 @@ interface Body {
   message?: string;
   // arcade
   slug?: string;
+  phase?: "start" | "claim";
   // game
   game_name?: string;
   score?: number;
@@ -39,6 +40,11 @@ const DAILY_TASKS = [
   { id: "earn400", reward: 50, type: "points", target: 400, label: "Earn 400 game points today" },
 ] as const;
 
+
+// Web Arcade games that can earn coins. Keep in sync with src/lib/webArcadeGames.ts.
+const ARCADE_SLUGS = new Set<string>(["snake-2048", "bubble-blast", "block-blast-master", "parkour-runner-3d", "pool-shoot-tournament", "basketball-superstars", "grand-shift-auto", "mr-racer-car-racing", "hazmob-fps-online-shooter", "deadly-descent-3d", "adventure-crazy-ramp-bike-stunt-game", "crazy-bus-station", "dd-bubble-shooter-up", "nuts-bolts-game-wood-puzzle", "hidden-object-clues-and-mysteries", "good-sort-master-triple-match", "millionaire-life", "super-candy-jewels", "crowdgate", "online-car-destruction-simulator-3d", "gangsta-island-crime-city", "obby-1-jump-per-click", "playground-man-ragdoll-show", "italian-brainrot-hunting-3d"]);
+// A reward needs a play session opened on the server at least this long ago.
+const ARCADE_MIN_PLAY_MS = 30_000;
 
 const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), {
@@ -268,6 +274,17 @@ serve(async (req) => {
       case "arcade": {
         const slug = (body.slug || "").trim();
         if (!slug) return json({ error: "Missing slug" }, 400);
+        if (!ARCADE_SLUGS.has(slug)) return json({ error: "Unknown game" }, 400);
+
+        // Opening the game starts a server-side play session; no coins yet.
+        if (body.phase === "start") {
+          await admin.from("point_credit_audit").insert({
+            user_id: user.id, amount: 0, source: "arcade", reason: "session_started",
+            actor: "service_role", related_entity: "arcade_session", related_entity_id: slug,
+            ip, user_agent: userAgent, metadata: {},
+          });
+          return json({ ok: true, wait_ms: ARCADE_MIN_PLAY_MS });
+        }
 
         // Once per day per slug
         const { data: existing } = await admin
@@ -280,6 +297,21 @@ serve(async (req) => {
           .limit(1);
         if (existing && existing.length) {
           return json(await credit({ amount: 0, field: "points", transaction_type: "web_arcade_play", description: `already claimed for ${slug}`, source: "arcade", reason: "already_claimed", related_entity: "arcade_session", related_entity_id: slug }));
+        }
+
+        const { data: started } = await admin
+          .from("point_credit_audit")
+          .select("created_at")
+          .eq("user_id", user.id)
+          .eq("source", "arcade")
+          .eq("reason", "session_started")
+          .eq("related_entity_id", slug)
+          .gte("created_at", startOfDay())
+          .order("created_at", { ascending: true })
+          .limit(1);
+        const startedAt = started?.[0]?.created_at ? new Date(started[0].created_at).getTime() : null;
+        if (startedAt === null || Date.now() - startedAt < ARCADE_MIN_PLAY_MS) {
+          return json(await credit({ amount: 0, field: "points", transaction_type: "web_arcade_play", description: `not played long enough: ${slug}`, source: "arcade", reason: "not_played", related_entity: "arcade_session", related_entity_id: slug }));
         }
 
         return json(await credit({

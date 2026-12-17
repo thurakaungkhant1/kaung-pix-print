@@ -1178,6 +1178,25 @@ export type Database = {
         }
         Relationships: []
       }
+      internal_tokens: {
+        Row: {
+          created_at: string
+          name: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          name: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          name?: string
+          token?: string
+        }
+        Relationships: []
+      }
       message_reactions: {
         Row: {
           created_at: string | null
@@ -2595,6 +2614,7 @@ export type Database = {
           email: string
           id: string
           updated_at: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2603,6 +2623,7 @@ export type Database = {
           email: string
           id?: string
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -2610,6 +2631,7 @@ export type Database = {
           email?: string
           id?: string
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }

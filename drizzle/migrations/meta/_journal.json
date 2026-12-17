@@ -29,6 +29,13 @@
       "when": 1795097206393,
       "tag": "0003_mlbb_event_popup_window",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797480095701,
+      "tag": "0004_security_hardening_selected_findings",
+      "breakpoints": true
     }
   ]
 }

@@ -54,16 +54,15 @@ const AIGift = () => {
     if (!message.trim() && !imageFile) { toast.error("Add a message or image"); return; }
     setLoading(true);
     try {
-      let imageUrl: string | undefined;
+      let imagePath: string | undefined;
       if (imageFile) {
         const path = `${user.id}/gift-${Date.now()}.${imageFile.name.split(".").pop() || "png"}`;
         const { error: upErr } = await supabase.storage.from("ai-uploads").upload(path, imageFile, { contentType: imageFile.type });
         if (upErr) throw upErr;
-        const { data: signed } = await supabase.storage.from("ai-uploads").createSignedUrl(path, 60 * 60 * 24 * 30);
-        imageUrl = signed?.signedUrl;
+        imagePath = path;
       }
       const { data, error } = await supabase.functions.invoke("ai-create-gift-link", {
-        body: { message: message.trim(), image_url: imageUrl, style_index: styleIdx },
+        body: { message: message.trim(), image_path: imagePath, style_index: styleIdx },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);

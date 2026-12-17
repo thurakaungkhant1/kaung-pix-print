@@ -2,8 +2,13 @@
 // and send one Telegram notice per status change (incl. admin-panel changes).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { checkProviderStatus, notifyKgOrder } from "../_shared/kgameshop.ts";
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  // Only the managed scheduler may run the poll.
+  const authFailure = authenticateCronRequest(req);
+  if (authFailure) return authFailure;
+
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const since = new Date(Date.now() - 7 * 864e5).toISOString();
 

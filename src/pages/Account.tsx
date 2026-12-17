@@ -148,9 +148,9 @@ const Account = () => {
       if (checking) return;
       checking = true;
       try {
-        // Existing RLS protects reseller membership; never read another email.
+        // Membership is the row an admin bound to this account; RLS hides every other row.
         const { data, error } = await supabase.from("resellers")
-          .select("id").eq("email", loginEmail).maybeSingle();
+          .select("id").eq("user_id", user?.id ?? "").maybeSingle();
         if (!cancelled) setResellerEmail(!error && data ? loginEmail : null);
       } catch {
         if (!cancelled) setResellerEmail(null);

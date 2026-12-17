@@ -53,7 +53,6 @@ Deno.serve(async (req) => {
     const line = {
       ts: new Date().toISOString(),
       user_id: user.id,
-      email: user.email,
       provider,
       stage,
       success: !!success,
@@ -70,8 +69,8 @@ Deno.serve(async (req) => {
         provider,
         error_code: error_code ? String(error_code) : stage,
         error_message: error_message
-          ? `[${stage}] user=${user.email ?? user.id} :: ${String(error_message).slice(0, 1800)}`
-          : `[${stage}] user=${user.email ?? user.id}`,
+          ? `[${stage}] user=${user.id} :: ${String(error_message).slice(0, 1800)}`
+          : `[${stage}] user=${user.id}`,
         user_agent: req.headers.get("user-agent"),
         url: req.headers.get("referer"),
       });

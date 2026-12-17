@@ -116,11 +116,9 @@ Deno.serve(async (req) => {
     await admin.from("products").update({ cost_price: autoPrice }).eq("id", productRowId);
   }
 
-  // Reseller discount (USD × rate), looked up by the signed-in email; never below API cost.
-  const email = String((claims?.claims as any)?.email || "").toLowerCase();
-  const { data: reseller } = email
-    ? await admin.from("resellers").select("discount_usd").eq("email", email).maybeSingle()
-    : { data: null };
+  // Reseller discount (USD × rate) for the account the admin bound to the reseller row
+  // (never by an email claim, which anyone could register); never below API cost.
+  const { data: reseller } = await admin.from("resellers").select("discount_usd").eq("user_id", uid).limit(1).maybeSingle();
   const discountMmk = Math.round(Number(reseller?.discount_usd || 0) * rate);
   const { data: rpc, error: rpcErr } = discountMmk > 0
     ? await admin.rpc("purchase_kg_reseller", {

@@ -78,12 +78,18 @@ serve(async (req) => {
       }
     }
 
+    // Only user/assistant turns may come from the caller; the system prompt is ours alone.
+    const safeMessages = messages.map((m: any) => ({
+      role: m.role === "assistant" ? "assistant" : "user",
+      content: m.content as string,
+    }));
+
     const systemPrompt = "You are a helpful AI assistant. Provide clear and concise answers.";
     let aiResponse: string;
 
     if (usePro) {
       // Direct Google Gemini Pro API (admin-provided key, unlimited for premium)
-      const contents = messages.map((m: any) => ({
+      const contents = safeMessages.map((m: any) => ({
         role: m.role === "assistant" ? "model" : "user",
         parts: [{ text: m.content }],
       }));
@@ -118,7 +124,7 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           model: "google/gemini-2.5-flash",
-          messages: [{ role: "system", content: systemPrompt }, ...messages],
+          messages: [{ role: "system", content: systemPrompt }, ...safeMessages],
         }),
       });
       if (!r.ok) {

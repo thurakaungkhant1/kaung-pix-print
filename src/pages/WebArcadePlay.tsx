@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { findGame, getGameEmbedUrl } from "@/lib/webArcadeGames";
 import {
+  ARCADE_MIN_PLAY_MS,
   awardArcadeCoins,
   isFavorite,
   recordPlay,
+  startArcadeSession,
   toggleFavorite,
 } from "@/lib/webArcadeLocal";
 import { cn } from "@/lib/utils";
@@ -29,15 +31,27 @@ const WebArcadePlay = () => {
     if (!game) return;
     setFav(isFavorite(slug));
     recordPlay(slug);
-    // Award coins once per day, silently in background
-    awardArcadeCoins(slug).then((pts) => {
-      if (pts > 0) {
-        toast({
-          title: `+${pts} coins earned! 🎉`,
-          description: `Daily reward for playing ${game.name}`,
+    // Daily reward: the server opens a play session, and coins are claimed
+    // only if the game is still open after the minimum play time.
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    startArcadeSession(slug).then((ok) => {
+      if (!ok || cancelled) return;
+      timer = setTimeout(() => {
+        awardArcadeCoins(slug).then((pts) => {
+          if (pts > 0 && !cancelled) {
+            toast({
+              title: `+${pts} coins earned! 🎉`,
+              description: `Daily reward for playing ${game.name}`,
+            });
+          }
         });
-      }
+      }, ARCADE_MIN_PLAY_MS + 2_000);
     });
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [slug, game]);
 
   if (!game) {

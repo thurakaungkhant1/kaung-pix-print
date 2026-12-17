@@ -63,6 +63,27 @@ const setRewardLog = (log: Record<string, string>) => {
   localStorage.setItem(REWARD_KEY, JSON.stringify(log));
 };
 
+/** How long a game must stay open before the daily reward can be claimed. */
+export const ARCADE_MIN_PLAY_MS = 30_000;
+
+/**
+ * Tell the server a play session began. Returns false when there is nothing
+ * to claim today (signed out, or already rewarded for this game).
+ */
+export const startArcadeSession = async (slug: string): Promise<boolean> => {
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return false;
+    if (getRewardLog()[`${user.id}:${slug}:${todayKey()}`]) return false;
+    const { data, error } = await supabase.functions.invoke("award-points", {
+      body: { source: "arcade", slug, phase: "start" },
+    });
+    return !error && data?.ok === true;
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Award coins for playing a Web Arcade game.
  * Only rewards once per game slug per day per user.
@@ -81,7 +102,7 @@ export const awardArcadeCoins = async (slug: string): Promise<number> => {
     // All positive credits go through the `award-points` edge function.
     // Server enforces once-per-day-per-slug and writes point_credit_audit.
     const { data, error } = await supabase.functions.invoke("award-points", {
-      body: { source: "arcade", slug },
+      body: { source: "arcade", slug, phase: "claim" },
     });
     if (error) return 0;
     const amount = Number(data?.amount ?? 0);

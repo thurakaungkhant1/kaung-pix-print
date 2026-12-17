@@ -38,8 +38,21 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    // Images are signed per view for one hour, so a removed gift stops showing its image.
+    const stored = (data.payload ?? {}) as Record<string, unknown>;
+    let path = typeof stored.image_path === "string" ? stored.image_path : null;
+    if (!path && typeof stored.image_url === "string") {
+      const m = stored.image_url.match(/\/object\/sign\/ai-uploads\/([^?]+)/);
+      if (m) path = decodeURIComponent(m[1]);
+    }
+    let imageUrl = typeof stored.image_url === "string" ? stored.image_url : null;
+    if (path) {
+      const { data: signed } = await admin.storage.from("ai-uploads").createSignedUrl(path, 60 * 60);
+      imageUrl = signed?.signedUrl ?? null;
+    }
+    const payload = { message: stored.message ?? "", style_index: stored.style_index ?? 0, image_url: imageUrl };
     return new Response(
-      JSON.stringify({ status: "approved", slug: data.slug, payload: data.payload, created_at: data.created_at }),
+      JSON.stringify({ status: "approved", slug: data.slug, payload, created_at: data.created_at }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (e) {

@@ -1,3 +1,4 @@
+import { csvCell } from "@/lib/csv";
 import { useEffect, useState, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -185,16 +186,13 @@ const OrdersManage = () => {
           o.id, new Date(o.created_at).toISOString(), o.profiles?.name || "",
           o.profiles?.phone_number || o.phone_number || "",
           o.products?.name || "", o.products?.category || "",
-          o.order_type || "", qty, cost, rev / qty, lineCost, rev, profit, margin.toFixed(1),
+          o.order_type || "", qty, cost, rev / qty, lineCost, rev, profit, Number(margin.toFixed(1)),
           o.status, o.payment_method, o.transaction_id || "",
         ];
       }),
     ];
     const csv = rows.map((r) =>
-      r.map((v) => {
-        const s = String(v ?? "");
-        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-      }).join(",")
+      r.map(csvCell).join(",")
     ).join("\n");
     const blob = new Blob([`\ufeff${csv}`], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);

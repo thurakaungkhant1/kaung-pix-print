@@ -1,5 +1,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { requireInternalCaller } from '../_shared/internal-auth.ts';
 
 // Production n8n webhook. Override via N8N_ORDER_WEBHOOK_URL secret if it ever changes.
 // Test endpoints (/webhook-test/...) must never be used here.
@@ -9,6 +10,10 @@ const N8N_WEBHOOK_URL =
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+
+  // Only this project's own database trigger may call this function.
+  const denied = await requireInternalCaller(req);
+  if (denied) return denied;
 
   try {
     const { order_id } = await req.json();

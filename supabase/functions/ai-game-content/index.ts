@@ -1,6 +1,7 @@
 // Generates fresh game content (quiz/flag/math/word/typing) via Lovable AI.
-// Public function — no auth needed; rate-limited by gateway.
+// Signed-in users only: each call spends paid AI allowance.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 type Game = "quiz" | "flag" | "math" | "word" | "typing";
 
@@ -91,6 +92,17 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
+    const auth = req.headers.get("Authorization") ?? "";
+    const unauthorized = () => new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+    if (!auth.startsWith("Bearer ")) return unauthorized();
+    const userDb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: auth } },
+    });
+    const { data: claims } = await userDb.auth.getClaims(auth.slice(7));
+    if (!claims?.claims?.sub || claims.claims.role !== "authenticated") return unauthorized();
+
     const { game, count = 20 } = (await req.json()) as { game: Game; count?: number };
     if (!game || !SYSTEM[game]) {
       return new Response(JSON.stringify({ error: "Invalid game" }), {
@@ -105,7 +117,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const n = Math.max(5, Math.min(30, count));
+    const n = Math.max(5, Math.min(30, Number(count) || 20));
     const seed = Math.random().toString(36).slice(2, 10);
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {

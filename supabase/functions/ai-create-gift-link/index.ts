@@ -6,11 +6,25 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const slug = (n = 10) => {
-  const chars = "abcdefghijkmnpqrstuvwxyz23456789";
+// Unguessable link id: 20 characters from a cryptographic random source (100 bits).
+const slug = (n = 20) => {
+  const chars = "abcdefghijkmnpqrstuvwxyz23456789"; // 32 symbols, so byte & 31 is unbiased
+  const bytes = crypto.getRandomValues(new Uint8Array(n));
   let s = "";
-  for (let i = 0; i < n; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  for (let i = 0; i < n; i++) s += chars[bytes[i] & 31];
   return s;
+};
+
+// The gift stores only the uploader's own storage path; viewers get a short-lived link per view.
+const ownImagePath = (body: any, userId: string): string | null => {
+  let path: string | null = typeof body?.image_path === "string" ? body.image_path : null;
+  if (!path && typeof body?.image_url === "string") {
+    const m = body.image_url.match(/\/object\/sign\/ai-uploads\/([^?]+)/);
+    if (m) path = decodeURIComponent(m[1]);
+  }
+  if (!path) return null;
+  if (path.length > 300 || path.includes("..") || !path.startsWith(`${userId}/`)) return null;
+  return path;
 };
 
 serve(async (req) => {
@@ -26,9 +40,12 @@ serve(async (req) => {
 
     const body = await req.json();
     const message: string = (body?.message ?? "").toString().trim();
-    const imageUrl: string | undefined = body?.image_url;
+    const imagePath = ownImagePath(body, user.id);
+    if ((body?.image_path || body?.image_url) && !imagePath) {
+      return new Response(JSON.stringify({ error: "Invalid image" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     const styleIndex: number = Number(body?.style_index ?? 0);
-    if (!message && !imageUrl) {
+    if (!message && !imagePath) {
       return new Response(JSON.stringify({ error: "Provide message or image" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     if (message.length > 1000) return new Response(JSON.stringify({ error: "Message too long" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -44,7 +61,7 @@ serve(async (req) => {
     const { data: row, error } = await admin.from("ai_gift_links").insert({
       user_id: user.id,
       slug: s,
-      payload: { message, image_url: imageUrl ?? null, style_index: styleIndex },
+      payload: { message, image_path: imagePath, image_url: null, style_index: styleIndex },
       status: "approved",
       cost_coins: 0,
     }).select().single();

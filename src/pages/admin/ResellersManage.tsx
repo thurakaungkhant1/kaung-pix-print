@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
-type Row = { id?: string; email: string; discount_usd: string };
+type Row = { id?: string; email: string; discount_usd: string; linked?: boolean };
 
 const ResellersManage = () => {
   const navigate = useNavigate();
@@ -18,8 +18,8 @@ const ResellersManage = () => {
 
   const load = async () => {
     setLoading(true);
-    const { data } = await (supabase as any).from("resellers").select("id,email,discount_usd").order("created_at");
-    setRows((data || []).map((r: any) => ({ id: r.id, email: r.email, discount_usd: String(r.discount_usd) })));
+    const { data } = await (supabase as any).from("resellers").select("id,email,discount_usd,user_id").order("created_at");
+    setRows((data || []).map((r: any) => ({ id: r.id, email: r.email, discount_usd: String(r.discount_usd), linked: !!r.user_id })));
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
@@ -34,12 +34,13 @@ const ResellersManage = () => {
     if (!(usd >= 0)) return toast.error("USD ပမာဏ မှန်ကန်စွာ ထည့်ပါ");
     setSaving(i);
     const payload = { email, discount_usd: usd, updated_at: new Date().toISOString() };
-    const { error } = r.id
-      ? await (supabase as any).from("resellers").update(payload).eq("id", r.id)
-      : await (supabase as any).from("resellers").insert(payload);
+    const { data: saved, error } = r.id
+      ? await (supabase as any).from("resellers").update(payload).eq("id", r.id).select("user_id").maybeSingle()
+      : await (supabase as any).from("resellers").insert(payload).select("user_id").maybeSingle();
     setSaving(null);
     if (error) return toast.error(error.message.includes("duplicate") ? "ဒီ email ရှိပြီးသားပါ" : error.message);
-    toast.success("Saved");
+    if (saved?.user_id) toast.success("Saved");
+    else toast.warning("ဒီ email နဲ့ အကောင့် မရှိသေးပါ။ အကောင့်ဖွင့်ပြီးမှ Save ပြန်နှိပ်ပါ — အဲဒီအချိန်မှ လျှော့ဈေးရပါမယ်။");
     load();
   };
 
@@ -76,6 +77,9 @@ const ResellersManage = () => {
                   <div className="space-y-1.5">
                     <Label className="text-xs">Email</Label>
                     <Input type="email" placeholder="reseller@example.com" value={r.email} onChange={(e) => update(i, { email: e.target.value })} />
+                    {r.id && !r.linked && (
+                      <p className="text-xs text-destructive">အကောင့်နဲ့ မချိတ်ရသေးပါ — လျှော့ဈေး မရသေးပါ။ အကောင့်ဖွင့်ပြီးမှ Save ပြန်နှိပ်ပါ။</p>
+                    )}
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs">Discount (USD)</Label>
