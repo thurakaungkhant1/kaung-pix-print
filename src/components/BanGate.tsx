@@ -66,7 +66,7 @@ const BanGate = () => {
     try {
       await signOut?.();
     } catch {}
-    window.location.href = "/auth/login";
+    window.location.replace("/");
   };
 
   if (!banned) return null;

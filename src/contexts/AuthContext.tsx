@@ -36,8 +36,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const signOut = async () => {
+    // Leave account-only pages before SIGNED_OUT lets their guard redirect to login.
+    navigate("/", { replace: true });
     await supabase.auth.signOut();
-    navigate("/auth/login");
   };
 
   return (
