@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Diamond, Loader2, Package, RefreshCw, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { KGAMESHOP_PRODUCTS_URL, type KGameShopProduct } from "@/lib/kgameshop";
+import { KGAMESHOP_PRODUCTS_URL, normalizeKgFields, type KgField, type KGameShopProduct } from "@/lib/kgameshop";
 
 export interface KGameShopPackage {
   id: number;
@@ -17,7 +17,8 @@ export interface KGameShopPackage {
 
 type Saved = { kgameshop_product_id?: string | null; price: number; name: string; kgameshop_region?: string | null };
 
-const cache = new Map<string, KGameShopProduct[]>();
+// Products and the API account-field metadata are cached together per game.
+const cache = new Map<string, { products: KGameShopProduct[]; fields: KgField[] | null }>();
 let rateCache: number | null = null;
 
 export function KGameShopProducts({
@@ -27,6 +28,7 @@ export function KGameShopProducts({
   saved,
   onSelect,
   onChooseAnother,
+  onFields,
 }: {
   game: string;
   category: string;
@@ -34,8 +36,9 @@ export function KGameShopProducts({
   saved: Saved[];
   onSelect: (product: KGameShopPackage) => void;
   onChooseAnother: () => void;
+  onFields?: (meta: { game: string; fields: KgField[] | null }) => void;
 }) {
-  const [items, setItems] = useState<KGameShopProduct[] | null>(cache.get(game) || null);
+  const [items, setItems] = useState<KGameShopProduct[] | null>(cache.get(game)?.products || null);
   const [rate, setRate] = useState<number | null>(rateCache);
   // Reseller discount for the signed-in user (RLS returns only their own row); server re-applies it.
   const [resellerUsd, setResellerUsd] = useState(0);
@@ -53,7 +56,7 @@ export function KGameShopProducts({
       rateCache = Number(data?.setting_value || 4500);
       setRate(rateCache);
     }
-    if (cache.has(game)) { setItems(cache.get(game)!); return; }
+    if (cache.has(game)) { const c = cache.get(game)!; setItems(c.products); onFields?.({ game, fields: c.fields }); return; }
     setLoading(true);
     try {
       const res = await fetch(`${KGAMESHOP_PRODUCTS_URL}?game=${encodeURIComponent(game)}`, { headers: { Accept: "application/json" } });
@@ -65,16 +68,18 @@ export function KGameShopProducts({
       const list = (Array.isArray(body) ? body : body?.products || body?.data || []).map((p: any) => ({
         product_id: String(p.product_id), name: String(p.name), price_usd: Number(p.price_usd || 0), bundle_summary: p.bundle_summary,
       }));
-      cache.set(game, list);
+      const fields = normalizeKgFields(Array.isArray(body) ? null : body?.fields);
+      cache.set(game, { products: list, fields });
       setItems(list);
+      onFields?.({ game, fields });
     } catch (e: any) {
       setError(e?.message || "Could not load packages");
     } finally {
       setLoading(false);
     }
-  }, [game]);
+  }, [game, onFields]);
 
-  useEffect(() => { setItems(cache.get(game) || null); void load(); }, [game, load]);
+  useEffect(() => { setItems(cache.get(game)?.products || null); void load(); }, [game, load]);
 
   if (loading || (!items && !error)) {
     return <div className="flex items-center justify-center gap-2 rounded-2xl border border-border/60 bg-card p-6 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading packages…</div>;

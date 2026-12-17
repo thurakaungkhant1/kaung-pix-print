@@ -55,7 +55,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import EventCountdown from "@/components/EventCountdown";
-import { fetchKgSchema, type KgSchema } from "@/lib/kgameshop";
+import { fetchKgSchema, kgFieldPayload, kgMissingField, resolveKgFields, type KgField, type KgSchema } from "@/lib/kgameshop";
 
 interface Product {
   id: number;
@@ -179,25 +179,31 @@ const GamePage = () => {
     fetchKgSchema(selectedGameCategory).then((s) => { if (live) setKgSchema(s); }).catch(() => {});
     return () => { live = false; };
   }, [selectedIsKg, selectedGameCategory]);
-  const kgFields = selectedIsKg ? kgSchema?.fields ?? null : null;
-  const kgFieldBody = () =>
-    Object.fromEntries((kgFields ?? []).map((f, i) => [f.key, (i === 0 ? gameId : serverId).trim()]));
+  // Field metadata from the VPS /products response (preserved by KGameShopProducts) is the primary schema.
+  const [kgApi, setKgApi] = useState<{ game: string; fields: KgField[] | null } | null>(null);
+  const selectedKgSlug = (GAME_CATEGORIES.find((g) => g.id === selectedGameCategory) as any)?.apiSlug || selectedGameCategory;
+  const kgFields = selectedIsKg
+    ? resolveKgFields(kgApi?.game === selectedKgSlug ? kgApi.fields : undefined, kgSchema?.fields)
+    : null;
+  // Entered values keyed by API field key; shared by the Player Credentials section and the Quick Buy dialog.
+  const [kgValues, setKgValues] = useState<Record<string, string>>({});
+  const kgFieldBody = () => kgFieldPayload(kgFields ?? [], kgValues);
+  const kgFieldsKey = JSON.stringify(kgFields);
 
   // KGameShop games: verify the player via our server once the IDs are complete (debounced).
   useEffect(() => {
     if (!selectedIsKg || !selectedGameCategory || !kgFields) return;
-    const id = gameId.trim();
-    const zone = serverId.trim();
-    const zoneNeeded = kgFields.length > 1;
     setNameCheckError({});
     setNameCheckResult(null);
-    if (id.length < 4 || (zoneNeeded && zone.length < 1)) { setNameCheckLoading(false); return; }
+    // Only check once every required field is filled (and the first ID is long enough to be real).
+    const first = kgFields[0];
+    if (!first || kgMissingField(kgFields, kgValues) || (kgValues[first.key] || "").trim().length < 4) { setNameCheckLoading(false); return; }
     let cancelled = false;
     setNameCheckLoading(true);
     const t = setTimeout(async () => {
       try {
         const { data, error } = await supabase.functions.invoke("kgameshop-order", {
-          body: { action: "check_player", game: selectedGameCategory, fields: kgFieldBody() },
+          body: { action: "check_player", game: selectedGameCategory, ...kgFieldBody() },
         });
         if (cancelled) return;
         const d: any = data || {};
@@ -211,7 +217,7 @@ const GamePage = () => {
       }
     }, 900);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [gameId, serverId, selectedGameCategory, selectedIsKg, kgSchema]);
+  }, [kgValues, kgFieldsKey, selectedGameCategory, selectedIsKg]);
 
   // Auto check the in-game name whenever the player enters valid credentials
   useEffect(() => {
@@ -458,8 +464,13 @@ const GamePage = () => {
 
     // Validate based on product type
     if (isGameProduct(selectedProduct.category)) {
+      const kgMissing = kgFields && (selectedProduct as any).kg ? kgMissingField(kgFields, kgValues) : undefined;
+      if (kgMissing) {
+        toast({ title: "Error", description: `Please enter your ${kgMissing.label}`, variant: "destructive" });
+        return;
+      }
       // All games require Player ID
-      if (!gameId) {
+      if (!kgFields && !gameId) {
         toast({
           title: "Error",
           description: `Please enter your ${idLabel(selectedProduct.category)}`,
@@ -490,7 +501,7 @@ const GamePage = () => {
         }
       }
       // Only MLBB requires Server ID
-      if (requiresServerId(selectedProduct.category) && !serverId) {
+      if (!kgFields && requiresServerId(selectedProduct.category) && !serverId) {
         toast({
           title: "Error",
           description: "Please enter your Server ID",
@@ -538,7 +549,7 @@ const GamePage = () => {
           body: {
             game: kg.game,
             product_id: kg.product_id,
-            fields: kgFieldBody(),
+            ...kgFieldBody(),
             player_name: nameCheckResult?.ok ? nameCheckResult.name ?? null : null,
             icon: selectedProduct.image_url,
           },
@@ -732,9 +743,81 @@ const GamePage = () => {
     : groupedDiamonds;
 
 
+  // One KGameShop account input, rendered from API field metadata (same markup as the fixed ID boxes).
+  const renderKgField = (f: KgField, i: number, inDialog: boolean) => {
+    const tone = i === 0 ? "primary" : "accent";
+    const inputId = inDialog ? `kg-${f.key}` : undefined;
+    const value = kgValues[f.key] || "";
+    const set = (v: string) => setKgValues((prev) => ({ ...prev, [f.key]: v }));
+    const inputClass = cn(
+      "h-12 pl-10 pr-4 rounded-xl bg-background/60 border-border/60 focus-visible:ring-2 transition-all duration-300 text-base font-semibold tracking-wide",
+      tone === "primary" ? "focus-visible:border-primary/50 focus-visible:ring-primary/20" : "focus-visible:border-accent/50 focus-visible:ring-accent/20",
+      !inDialog && "placeholder:font-normal",
+    );
+    const type = (f.type || "text").toLowerCase();
+    return (
+      <div key={f.key} className={inDialog ? "space-y-2" : "space-y-1.5"}>
+        <div className="flex items-center gap-2 mb-1">
+          <div className={cn("h-5 w-5 rounded-md flex items-center justify-center", tone === "primary" ? "bg-primary/15" : "bg-accent/15")}>
+            {i === 0 ? (
+              <svg viewBox="0 0 24 24" className="h-3 w-3 text-primary" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 2.7-6 6-6h4c3.3 0 6 2.7 6 6"/></svg>
+            ) : (
+              <svg viewBox="0 0 24 24" className="h-3 w-3 text-accent" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/></svg>
+            )}
+          </div>
+          <Label htmlFor={inputId} className={cn("text-xs font-semibold", !inDialog && "text-foreground/90")}>
+            {f.label}{inDialog && f.required !== false ? " *" : ""}
+          </Label>
+        </div>
+        <div className="relative group/input">
+          {f.options?.length ? (
+            <select
+              id={inputId}
+              aria-label={f.label}
+              value={value}
+              onChange={(e) => set(e.target.value)}
+              className={cn(inputClass, "w-full border focus-visible:outline-none")}
+            >
+              <option value="">{f.placeholder || `Select ${f.label}`}</option>
+              {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          ) : (
+            <Input
+              id={inputId}
+              aria-label={f.label}
+              type={["number", "email", "tel", "password"].includes(type) ? type : "text"}
+              inputMode={type === "number" ? "numeric" : undefined}
+              placeholder={f.placeholder}
+              value={value}
+              onChange={(e) => set(e.target.value)}
+              className={inputClass}
+            />
+          )}
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+            {i === 0 ? (
+              <Gamepad2 className="h-4 w-4 text-muted-foreground group-focus-within/input:text-primary transition-colors duration-300" />
+            ) : (
+              <svg viewBox="0 0 24 24" className="h-4 w-4 text-muted-foreground group-focus-within/input:text-accent transition-colors duration-300" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const handleSelectPackage = (product: Product) => {
     if (!user) {
       toast({ title: "Login required", description: "Please login to make a purchase", variant: "destructive" });
+      return;
+    }
+    if (kgFields) {
+      const missing = kgMissingField(kgFields, kgValues);
+      if (missing) {
+        toast({ title: `${missing.label} required`, description: `Please enter your ${missing.label}`, variant: "destructive" });
+        return;
+      }
+      setSelectedProduct(product);
+      setShowPurchaseDialog(true);
       return;
     }
     if (!gameId) {
@@ -925,8 +1008,9 @@ const GamePage = () => {
                   ))}
                 </div>
               )}
-              <div className={cn("grid gap-3", needsServer ? "grid-cols-2" : "grid-cols-1")}>
+              <div className={cn("grid gap-3", (kgFields ? kgFields.length > 1 : needsServer) ? "grid-cols-2" : "grid-cols-1")}>
 
+              {kgFields ? kgFields.map((f, i) => renderKgField(f, i, false)) : (<>
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2 mb-1">
                   <div className="h-5 w-5 rounded-md bg-primary/15 flex items-center justify-center">
@@ -967,6 +1051,7 @@ const GamePage = () => {
                   </div>
                 </div>
               )}
+              </>)}
               </div>
 
               {(
@@ -1067,6 +1152,7 @@ const GamePage = () => {
                   category={selectedGame.id}
                   icon={selectedGame.image}
                   saved={products.filter((p: any) => p.kgameshop_enabled && p.kgameshop_game === ((selectedGame as any).apiSlug || selectedGame.id)) as any}
+                  onFields={setKgApi}
                   onSelect={(product) => handleSelectPackage(product as unknown as Product)}
                   onChooseAnother={() => {
                     setSelectedGameCategory(null);
@@ -1695,6 +1781,7 @@ const GamePage = () => {
           <div className="space-y-4 py-4">
             {selectedProduct && isGameProduct(selectedProduct.category) ? (
               <div className="space-y-4">
+                {kgFields && (selectedProduct as any).kg ? kgFields.map((f, i) => renderKgField(f, i, true)) : (<>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 mb-1">
                     <div className="h-5 w-5 rounded-md bg-primary/15 flex items-center justify-center">
@@ -1759,6 +1846,7 @@ const GamePage = () => {
                     </div>
                   </div>
                 )}
+                </>)}
               </div>
             ) : (
               <div className="space-y-4">
