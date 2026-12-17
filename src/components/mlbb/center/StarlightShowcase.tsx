@@ -1,4 +1,5 @@
 import { CalendarDays, Star } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { eventStatus } from "@/lib/mlbbEvents";
 import {
   formatEventRange, heroLabel, isStarlightSeries, monthLabel, releaseLabel, type CenterEvent, type DexSkin,
@@ -13,9 +14,11 @@ interface Props {
   loading: boolean;
   onEvent: (e: CenterEvent) => void;
   onSkin: (s: DexSkin) => void;
+  /** The event already shown in the top banner; its card is not repeated on phones. */
+  featuredId?: string | null;
 }
 
-const StarlightShowcase = ({ events, skins, loading, onEvent, onSkin }: Props) => {
+const StarlightShowcase = ({ events, skins, loading, onEvent, onSkin, featuredId }: Props) => {
   const starlight = events.filter((e) => e.category === "starlight");
   const current = starlight.find((e) => eventStatus(e) === "live") ?? null;
   const upcoming = starlight.filter((e) => eventStatus(e) === "upcoming");
@@ -26,13 +29,13 @@ const StarlightShowcase = ({ events, skins, loading, onEvent, onSkin }: Props) =
   const release = releaseLabel(matched?.release ?? null);
 
   return (
-    <section aria-labelledby="starlight-heading" className="space-y-4">
+    <section aria-labelledby="starlight-heading" className="space-y-3 lg:space-y-4">
       <SectionHeading id="starlight-heading" title="Monthly Starlight" />
 
       {loading ? (
         <div className="h-56 animate-pulse rounded-3xl bg-muted" aria-busy="true" />
       ) : current ? (
-        <article className="grid overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-md)] sm:grid-cols-[auto_1fr]">
+        <article className={cn(current.id === featuredId ? "hidden lg:grid" : "grid", "overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-md)] sm:grid-cols-[auto_1fr]")}>
           <div className="flex items-center justify-center bg-secondary p-5">
             <SmartImage
               src={art}

@@ -442,11 +442,6 @@ const Home = () => {
               <div className="-mx-5 mt-4">
                 <MlbbEventsSection variant="mobile" />
               </div>
-              {!gamesError && catalogGames.length > 3 && (
-                <div className="grid grid-cols-3 gap-3">
-                  {catalogGames.slice(3, 9).map((cg, i) => renderGameTile(cg, i + 3))}
-                </div>
-              )}
 
             </section>
           </AnimatedSection>

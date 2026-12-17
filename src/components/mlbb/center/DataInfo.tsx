@@ -1,4 +1,5 @@
-import { AlertTriangle, CheckCircle2, Clock, Database, ExternalLink, RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { AlertTriangle, CheckCircle2, ChevronDown, Clock, Database, ExternalLink, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatYangonDateTime } from "@/lib/mlbbEvents";
 import { nextScheduledUpdate, syncHealth, type DexSyncState } from "@/lib/mlbbCenter";
@@ -19,15 +20,26 @@ const Item = ({ icon: Icon, label, children }: { icon: React.ComponentType<{ cla
 
 const DataInfo = ({ state, loading, error, officialLastSync }: { state: DexSyncState | null | undefined; loading: boolean; error: boolean; officialLastSync: string | null | undefined }) => {
   const health = HEALTH[syncHealth(state)];
+  const [open, setOpen] = useState(false); // phones start collapsed
   return (
-    <section aria-labelledby="data-heading" className="rounded-3xl border border-border bg-card p-5 lg:p-6">
-      <h2 id="data-heading" className="font-display text-base font-bold">Data update information</h2>
+    <section aria-labelledby="data-heading" className="rounded-3xl border border-border bg-card p-4 lg:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="data-heading" className="font-display text-sm font-bold lg:text-base">Data update information</h2>
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="inline-flex h-9 items-center gap-1 rounded-full border border-border px-3 text-xs font-semibold lg:hidden">
+          {open ? "Hide" : "Details"} <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} />
+        </button>
+      </div>
+      {!loading && !error && (
+        <p className={cn("mt-1 text-xs text-muted-foreground lg:hidden", open && "hidden")}>
+          {state?.last_success_at ? `Updated ${formatYangonDateTime(state.last_success_at)} MMT` : "Not updated yet"} · {health.label}
+        </p>
+      )}
       {loading ? (
         <div className="mt-4 h-24 animate-pulse rounded-2xl bg-secondary" aria-busy="true" />
       ) : error ? (
         <p role="alert" className="mt-3 text-sm text-muted-foreground">Update information couldn't be loaded right now.</p>
       ) : (
-        <dl className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className={cn("mt-3 gap-4 sm:grid-cols-2 lg:grid lg:grid-cols-4", open ? "grid" : "hidden")}>
           <Item icon={Database} label="Data source">
             <a href="https://mlbbdex.com/en/api-doc" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline">MLBBDex public API <ExternalLink className="h-3 w-3" /></a>
             {state?.source_name && (
@@ -52,7 +64,7 @@ const DataInfo = ({ state, loading, error, officialLastSync }: { state: DexSyncS
           </Item>
         </dl>
       )}
-      <p className="mt-4 text-xs text-muted-foreground">
+      <p className={cn("mt-4 text-xs text-muted-foreground lg:block", !open && "hidden")}>
         Community data is not an official MOONTON announcement and may change. Hero and skin names and artwork are © Moonton and their respective rights holders.
         {officialLastSync ? ` Official announcements last checked ${formatYangonDateTime(officialLastSync)} MMT.` : ""}
       </p>

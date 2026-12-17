@@ -237,12 +237,6 @@ const DesktopHome = ({
       {/* ── MLBB events (after the first Popular Games row) ── */}
       <MlbbEventsSection variant="desktop" />
 
-      {!gamesError && popular.length > 6 && (
-        <section className="mx-auto mt-10 max-w-7xl px-8" aria-label="More popular games">
-          <div className="grid grid-cols-6 gap-5">{popular.slice(6).map((g, i) => renderTile(g, i + 6))}</div>
-        </section>
-      )}
-
       {/* ── How it works ── */}
       <section className="mx-auto mt-14 max-w-7xl px-8">
         <SectionTitle title="How to Top Up" subtitle="Four simple steps — done in under a minute" />

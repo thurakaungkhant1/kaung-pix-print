@@ -13,6 +13,10 @@ async def run(browser, name, viewport):
     page = await context.new_page()
     page.on("pageerror", lambda e: print(f"[{name}] PAGEERROR:", e))
     page.on("console", lambda m: m.type == "error" and print(f"[{name}] CONSOLE ERROR:", m.text))
+    phone = name == "phone"
+    async def tab(label):
+        if phone:
+            await page.get_by_role("tab", name=label).click()
     try:
         await page.goto(f"{BASE}/mlbb-events", wait_until="domcontentloaded")
         hero = page.get_by_role("region", name="Featured event")
@@ -21,6 +25,10 @@ async def run(browser, name, viewport):
         await expect(hero.get_by_text("1 Dec 2026 – 31 Dec 2026")).to_be_visible()
         await expect(hero.get_by_text(re.compile(r"Ends (in \d+ days|today|tomorrow)"))).to_be_visible()
         await hero.screenshot(path=SHOTS / f"{name}-1-hero.png")
+        if phone:
+            first_screen = await page.evaluate("document.documentElement.scrollHeight")
+            await page.screenshot(path=SHOTS / "phone-0-first-screen.png")
+            assert first_screen <= 852 * 1.6, f"Starlight tab is still a long scroll: {first_screen}px"
         print(f"[{name}] 1 ok: hero shows the real Starlight event with dates and day countdown")
 
         await hero.get_by_role("button", name="View Details").click()
@@ -34,12 +42,16 @@ async def run(browser, name, viewport):
         print(f"[{name}] 2 ok: event details open and close")
 
         star = page.get_by_role("region", name="Monthly Starlight")
-        await expect(star.get_by_role("heading", name="Frostblade Duelist")).to_be_visible()
-        await expect(star.get_by_text("Starlight · December 2026")).to_be_visible()
+        if phone:  # the banner already shows this month's Starlight, so the card is not repeated
+            await expect(star.get_by_role("heading", name="Frostblade Duelist")).to_be_hidden()
+        else:
+            await expect(star.get_by_role("heading", name="Frostblade Duelist")).to_be_visible()
+            await expect(star.get_by_text("Starlight · December 2026")).to_be_visible()
         await expect(star.get_by_role("button", name=re.compile("Kitsune's Shadow"))).to_be_visible()
         await star.screenshot(path=SHOTS / f"{name}-3-starlight.png")
         print(f"[{name}] 3 ok: Starlight showcase with previous Starlight skins")
 
+        await tab("Events")
         ev = page.get_by_role("region", name="Upcoming Events")
         # Starlight lives in its own section; the data source lists no other event yet, so nothing is invented here.
         await expect(ev.get_by_text("No events announced yet")).to_be_visible()
@@ -48,6 +60,7 @@ async def run(browser, name, viewport):
         await ev.screenshot(path=SHOTS / f"{name}-4-events.png")
         print(f"[{name}] 4 ok: events list shows a clean empty state instead of a repeated Starlight card")
 
+        await tab("Skins")
         sk = page.get_by_role("region", name="Latest Skins")
         await expect(sk.get_by_text("Showing 8 of 100 skins")).to_be_visible()
         await sk.get_by_role("button", name="Show more skins").click()
@@ -69,6 +82,7 @@ async def run(browser, name, viewport):
         await expect(dialog).to_be_hidden()
         print(f"[{name}] 5 ok: skins grid, rarity filter, sort, show more and skin details")
 
+        await tab("Calendar")
         cal = page.get_by_role("region", name="Event Calendar")
         await expect(cal.get_by_text("December 2026", exact=True)).to_be_visible()
         await cal.get_by_role("button", name=re.compile(r"^17 December 2026, 1 item")).click()
@@ -89,7 +103,10 @@ async def run(browser, name, viewport):
         print(f"[{name}] 6 ok: calendar month navigation, day markers and item details")
 
         info = page.get_by_role("region", name="Data update information")
-        await expect(info.get_by_text("Up to date")).to_be_visible()
+        if phone:
+            await expect(info.get_by_text("· Up to date")).to_be_visible()
+            await info.get_by_role("button", name="Details").click()
+        await expect(info.get_by_text("Up to date", exact=True)).to_be_visible()
         await expect(info.get_by_role("link", name="MLBBDex public API")).to_be_visible()
         await expect(info.get_by_text("1 event · 100 skins received")).to_be_visible()
         await info.screenshot(path=SHOTS / f"{name}-8-info.png")

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
+import { cn } from "@/lib/utils";
 import MobileLayout from "@/components/MobileLayout";
 import { useMlbbEvents, useMlbbLastSync } from "@/hooks/useMlbbEvents";
 import { useDexEvents, useDexSkins, useDexSyncState } from "@/hooks/useMlbbCenter";
@@ -17,6 +18,11 @@ import { DexEventDialog, SkinDialog } from "@/components/mlbb/center/CenterDetai
 const STATUSES: StatusFilter[] = ["active", "live", "upcoming", "ended", "all"];
 const EVENT_SORTS: EventSort[] = ["soonest", "latest", "name"];
 const SKIN_SORTS: SkinSort[] = ["newest", "oldest", "name"];
+const TABS = [
+  { key: "starlight", label: "Starlight" }, { key: "events", label: "Events" },
+  { key: "skins", label: "Skins" }, { key: "calendar", label: "Calendar" },
+] as const;
+type Tab = (typeof TABS)[number]["key"];
 const oneOf = <T extends string>(v: string | null, list: T[], fallback: T): T => (list.includes(v as T) ? (v as T) : fallback);
 
 const MlbbEvents = () => {
@@ -51,6 +57,9 @@ const MlbbEvents = () => {
   const skinSort = oneOf(params.get("skins"), SKIN_SORTS, "newest");
   const month = isMonthKey(params.get("month")) ? params.get("month")! : todayKey().slice(0, 7);
   const day = params.get("day");
+  // Phones show one section at a time (tabs); desktop shows them all.
+  const tab = oneOf<Tab>(params.get("tab"), TABS.map((t) => t.key), "starlight");
+  const pane = (key: Tab) => cn(tab !== key && "hidden", "lg:block");
 
   const selectedEvent = events.find((e) => e.id === params.get("event")) ?? null;
   const selectedSkin = skins.find((s) => s.id === params.get("skin")) ?? null;
@@ -62,8 +71,24 @@ const MlbbEvents = () => {
       <div className="mx-auto max-w-7xl overflow-x-clip pb-28 lg:pb-12">
         <CenterHero event={featured} loading={eventsLoading} onDetails={openEvent} />
 
-        <div className="space-y-10 px-5 pt-8 lg:space-y-12 lg:px-8 lg:pt-10">
-          <StarlightShowcase events={events} skins={skins} loading={eventsLoading || dexSkins.isLoading} onEvent={openEvent} onSkin={openSkin} />
+        <div className="space-y-5 px-5 pt-4 lg:space-y-12 lg:px-8 lg:pt-10">
+          <div role="tablist" aria-label="Event sections" className="grid grid-cols-4 gap-1 rounded-full border border-border bg-card p-1 lg:hidden">
+            {TABS.map((t) => (
+              <button
+                key={t.key}
+                role="tab"
+                aria-selected={tab === t.key}
+                onClick={() => set({ tab: t.key === "starlight" ? null : t.key })}
+                className={cn("h-10 rounded-full text-xs font-bold transition-colors", tab === t.key ? "bg-primary text-primary-foreground" : "text-muted-foreground")}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <div className={pane("starlight")}>
+            <StarlightShowcase events={events} skins={skins} loading={eventsLoading || dexSkins.isLoading} onEvent={openEvent} onSkin={openSkin} featuredId={featured?.id} />
+          </div>
+          <div className={pane("events")}>
           <EventsCollection
             events={otherEvents}
             loading={eventsLoading}
@@ -78,6 +103,8 @@ const MlbbEvents = () => {
             onReset={() => set({ status: "all", cat: null })}
             onOpen={openEvent}
           />
+          </div>
+          <div className={pane("skins")}>
           <LatestSkins
             skins={skins}
             loading={dexSkins.isLoading}
@@ -89,6 +116,8 @@ const MlbbEvents = () => {
             onSort={(s) => set({ skins: s === "newest" ? null : s })}
             onOpen={openSkin}
           />
+          </div>
+          <div className={pane("calendar")}>
           <EventCalendar
             month={month}
             day={day}
@@ -99,6 +128,7 @@ const MlbbEvents = () => {
             onEvent={openEvent}
             onSkin={openSkin}
           />
+          </div>
           <DataInfo state={syncState.data} loading={syncState.isLoading} error={syncState.isError} officialLastSync={officialLastSync} />
         </div>
       </div>
