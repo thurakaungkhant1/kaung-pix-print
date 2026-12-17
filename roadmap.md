@@ -10,3 +10,5 @@
 - [x] Admin MLBB Events page
 - [x] Verify desktop + mobile previews (layout, with sample data)
 - [ ] Redeploy stricter sync (year + event-name checks) — blocked: backend paused
+
+- [ ] KGameShop dynamic backend: connect `_shared/kgameshop-fields.ts` to `kgameshop-order` (V2 nested `fields`, skip unsupported player check). Waits on owner approval, because saving backend code deploys it, and on VPS confirmation that POST /order accepts nested `fields`.
