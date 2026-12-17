@@ -41,7 +41,8 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    if (!/^\d{4,8}$/.test(pin)) {
+    // The PIN may be left out only for photos that have no PIN (checked below).
+    if (pin && !/^\d{4,8}$/.test(pin)) {
       return new Response(JSON.stringify({ ok: false, error: "invalid_pin_format" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -56,24 +57,47 @@ Deno.serve(async (req) => {
       .eq("photo_id", photoId)
       .maybeSingle();
 
-    if (error) {
+    // The download link is not readable from the browser; it is only handed
+    // out here, after the PIN check.
+    const { data: photo, error: photoErr } = await admin
+      .from("photos")
+      .select("file_url, requires_pin")
+      .eq("id", photoId)
+      .maybeSingle();
+
+    if (error || photoErr) {
       return new Response(JSON.stringify({ ok: false, error: "lookup_failed" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
-    if (!row) {
-      // No pin set means no verification needed
-      return new Response(JSON.stringify({ ok: true, required: false }), {
+    if (!photo) {
+      return new Response(JSON.stringify({ ok: false, error: "not_found" }), {
+        status: 404,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const match = String(row.pin) === pin;
-    return new Response(JSON.stringify({ ok: match, required: true }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    if (!row) {
+      // Marked as PIN-protected but no PIN saved: fail closed.
+      if (photo.requires_pin) {
+        return new Response(JSON.stringify({ ok: false, required: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      return new Response(
+        JSON.stringify({ ok: true, required: false, file_url: photo.file_url }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    const match = pin.length > 0 && String(row.pin) === pin;
+    return new Response(
+      JSON.stringify(match
+        ? { ok: true, required: true, file_url: photo.file_url }
+        : { ok: false, required: true }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
   } catch (_e) {
     return new Response(JSON.stringify({ ok: false, error: "internal_error" }), {
       status: 500,

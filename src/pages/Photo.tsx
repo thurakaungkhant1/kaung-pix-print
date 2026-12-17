@@ -23,7 +23,6 @@ import { motion } from "framer-motion";
 interface Photo {
   id: number;
   client_name: string;
-  file_url: string;
   file_size: number;
   preview_image: string | null;
   category: string;
@@ -67,7 +66,11 @@ const Photo = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  const CACHE_KEY = "photo_gallery_cache_v1";
+  const CACHE_KEY = "photo_gallery_cache_v2";
+  // The older cache stored download links; drop it.
+  useEffect(() => {
+    try { localStorage.removeItem("photo_gallery_cache_v1"); } catch {}
+  }, []);
   const CACHE_TTL_MS = 1000 * 60 * 60 * 24; // 24h
 
   useEffect(() => {
@@ -130,7 +133,7 @@ const Photo = () => {
   };
 
   const loadPhotos = async () => {
-    const SELECT_COLS = "id, client_name, file_url, file_size, preview_image, category, created_at";
+    const SELECT_COLS = "id, client_name, file_size, preview_image, category, created_at";
 
     // 1) Fast initial fetch: first 12 albums for instant display
     const firstBatch = await supabase

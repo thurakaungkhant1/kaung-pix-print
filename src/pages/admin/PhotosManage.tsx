@@ -20,7 +20,6 @@ import MobileLayout from "@/components/MobileLayout";
 interface Photo {
   id: number;
   client_name: string;
-  file_url: string;
   file_size: number;
   preview_image: string | null;
   category: string;
@@ -66,7 +65,7 @@ const PhotosManage = () => {
   const loadPhotos = async () => {
     const { data } = await supabase
       .from("photos")
-      .select("*")
+      .select("id, client_name, file_size, preview_image, category, created_at, shooting_date, requires_pin")
       .order("created_at", { ascending: false });
     if (data) setPhotos(data as unknown as Photo[]);
   };

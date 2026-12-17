@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AnimatedPage from "@/components/animations/AnimatedPage";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,7 +26,6 @@ interface ZipPhoto {
 interface Photo {
   id: number;
   client_name: string;
-  file_url: string;
   file_size: number;
   preview_image: string | null;
   shooting_date: string | null;
@@ -56,6 +55,8 @@ const PhotoDetail = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const { currentSrc: musicSrc } = useMusic();
+  // Download link, received from the server only after the PIN check passes.
+  const fileUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
     loadPhoto();
@@ -68,7 +69,7 @@ const PhotoDetail = () => {
     const photoId = parseInt(id!);
     const { data, error } = await supabase
       .from("photos")
-      .select("*")
+      .select("id, client_name, file_size, preview_image, shooting_date, requires_pin")
       .eq("id", photoId)
       .single();
 
@@ -139,7 +140,22 @@ const PhotoDetail = () => {
       setShowForgetPin(false);
       setPinDialogOpen(true);
     } else {
+      requestOpenDownload();
+    }
+  };
+
+  // Photos without a PIN: the download link still comes from the server.
+  const requestOpenDownload = async () => {
+    if (!photo) return;
+    try {
+      const { data, error } = await supabase.functions.invoke("verify-photo-pin", {
+        body: { photo_id: photo.id },
+      });
+      if (error || !data?.ok || !data?.file_url) throw new Error("no link");
+      fileUrlRef.current = data.file_url as string;
       performDownload();
+    } catch {
+      toast({ title: "Download failed", description: "Download link ကို မရယူနိုင်ပါ။ ထပ်မံကြိုးစားပါ။", variant: "destructive" });
     }
   };
 
@@ -149,12 +165,13 @@ const PhotoDetail = () => {
       const { data, error } = await supabase.functions.invoke("verify-photo-pin", {
         body: { photo_id: photo.id, pin: pinValue },
       });
-      if (error || !data?.ok) {
+      if (error || !data?.ok || !data?.file_url) {
         setPinError(true);
         setPinValue("");
         setShowForgetPin(true);
         return;
       }
+      fileUrlRef.current = data.file_url as string;
       setPinDialogOpen(false);
       performDownload();
       toast({ title: "✅ PIN Correct", description: "Download starting..." });
@@ -166,7 +183,8 @@ const PhotoDetail = () => {
   };
 
   const performDownload = async () => {
-    if (!photo?.file_url) return;
+    const fileUrl = fileUrlRef.current;
+    if (!photo || !fileUrl) return;
     // Re-verify session right before fetching the file
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) {
@@ -177,7 +195,7 @@ const PhotoDetail = () => {
 
     // If admin provided an external link (Google Drive, Terabox, MediaFire, Dropbox, MEGA, etc.),
     // open it directly in a new tab so users land on the real download page.
-    const url = photo.file_url;
+    const url = fileUrl;
     const isExternalLink = /drive\.google\.com|docs\.google\.com|terabox\.com|1024terabox\.com|teraboxapp\.com|mediafire\.com|dropbox\.com|mega\.nz|onedrive\.live\.com|1drv\.ms|pcloud\.|box\.com|wetransfer\.com|sendgb\.com/i.test(url);
     if (isExternalLink) {
       window.open(url, "_blank", "noopener,noreferrer");
@@ -190,7 +208,7 @@ const PhotoDetail = () => {
     setDownloadProgress(0);
     setDownloadError(null);
     try {
-      const response = await fetch(photo.file_url);
+      const response = await fetch(fileUrl);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const total = Number(response.headers.get("content-length")) || photo.file_size || 0;
       const reader = response.body?.getReader();
@@ -238,7 +256,7 @@ const PhotoDetail = () => {
         }
       } catch (zipErr) {
         // Not a zip, save raw file
-        const ext = photo.file_url.split("?")[0].split(".").pop() || "jpg";
+        const ext = fileUrl.split("?")[0].split(".").pop() || "jpg";
         downloadBlob(blob, `${photo.client_name || "photo"}.${ext}`);
         toast({ title: "✅ Download complete", description: "File saved to your device." });
       }
@@ -270,8 +288,9 @@ const PhotoDetail = () => {
 
   const downloadAllZip = () => {
     // Re-zip selected? Just refetch original ZIP and save it
-    if (!photo?.file_url) return;
-    fetch(photo.file_url).then((r) => r.blob()).then((b) => {
+    const fileUrl = fileUrlRef.current;
+    if (!photo || !fileUrl) return;
+    fetch(fileUrl).then((r) => r.blob()).then((b) => {
       downloadBlob(b, `${photo.client_name || "photos"}.zip`);
       toast({ title: "✅ Full ZIP saved" });
     });
