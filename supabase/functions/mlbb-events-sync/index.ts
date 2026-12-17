@@ -6,6 +6,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { generateResponse, GatewayError, PaymentRequiredError } from "npm:@lovable.dev/ai-gateway@0.1.11";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { SOURCES, fetchText, parseMlbbEsportsList, parseMoontonList, articleText, hasExplicitDate, type Article } from "./sources.ts";
+import { syncDex } from "./dex.ts";
 import { CATEGORIES, cleanEvents, titleKey, type AiEvent, type CleanEvent } from "./extract.ts";
 
 const json = (b: unknown, status = 200) =>
@@ -195,6 +196,11 @@ Deno.serve(async (req) => {
     trigger = "manual";
   }
 
+  // MLBBDex cache refresh (events + latest skins). Independent of the article sync below.
+  const body = await req.json().catch(() => ({})) as { only?: unknown };
+  const dex = await syncDex(db);
+  if (body?.only === "dex") return json({ ok: dex.ok, dex }, dex.ok ? 200 : 502);
+
   // One run at a time; a run stuck for 15+ minutes is treated as dead.
   const { data: running } = await db.from("mlbb_event_sync_runs").select("id")
     .eq("status", "running").gte("started_at", new Date(Date.now() - 15 * 60e3).toISOString()).limit(1);
@@ -205,7 +211,7 @@ Deno.serve(async (req) => {
 
   try {
     const result = await runSync(db, run.id);
-    return json({ ok: true, run_id: run.id, ...result });
+    return json({ ok: true, run_id: run.id, dex, ...result });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("mlbb-events-sync failed", msg);

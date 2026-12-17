@@ -1319,6 +1319,135 @@ export type Database = {
         }
         Relationships: []
       }
+      mlbb_dex_events: {
+        Row: {
+          ends_at: string | null
+          first_seen_at: string
+          hero: string | null
+          hero_name: string | null
+          id: string
+          image_url: string | null
+          kind: string
+          last_seen_at: string
+          link: string | null
+          name: string
+          skin: string | null
+          starts_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ends_at?: string | null
+          first_seen_at?: string
+          hero?: string | null
+          hero_name?: string | null
+          id: string
+          image_url?: string | null
+          kind: string
+          last_seen_at?: string
+          link?: string | null
+          name: string
+          skin?: string | null
+          starts_at?: string | null
+        }
+        Update: {
+          ends_at?: string | null
+          first_seen_at?: string
+          hero?: string | null
+          hero_name?: string | null
+          id?: string
+          image_url?: string | null
+          kind?: string
+          last_seen_at?: string
+          link?: string | null
+          name?: string
+          skin?: string | null
+          starts_at?: string | null
+        }
+        Relationships: []
+      }
+      mlbb_dex_skins: {
+        Row: {
+          first_seen_at: string
+          hero: string
+          hero_name: string | null
+          id: string
+          image_url: string | null
+          last_seen_at: string
+          name: string
+          rarity: string | null
+          release: string | null
+          release_date: string | null
+          series: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          first_seen_at?: string
+          hero: string
+          hero_name?: string | null
+          id: string
+          image_url?: string | null
+          last_seen_at?: string
+          name: string
+          rarity?: string | null
+          release?: string | null
+          release_date?: string | null
+          series?: string | null
+        }
+        Update: {
+          first_seen_at?: string
+          hero?: string
+          hero_name?: string | null
+          id?: string
+          image_url?: string | null
+          last_seen_at?: string
+          name?: string
+          rarity?: string | null
+          release?: string | null
+          release_date?: string | null
+          series?: string | null
+        }
+        Relationships: []
+      }
+      mlbb_dex_sync_state: {
+        Row: {
+          events_count: number
+          id: boolean
+          last_attempt_at: string | null
+          last_error: string | null
+          last_success_at: string | null
+          skins_count: number
+          source_license: string | null
+          source_name: string | null
+          source_url: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          events_count?: number
+          id?: boolean
+          last_attempt_at?: string | null
+          last_error?: string | null
+          last_success_at?: string | null
+          skins_count?: number
+          source_license?: string | null
+          source_name?: string | null
+          source_url?: string | null
+          status?: string
+        }
+        Update: {
+          events_count?: number
+          id?: boolean
+          last_attempt_at?: string | null
+          last_error?: string | null
+          last_success_at?: string | null
+          skins_count?: number
+          source_license?: string | null
+          source_name?: string | null
+          source_url?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       mlbb_diamond_tiers: {
         Row: {
           cost_price: number

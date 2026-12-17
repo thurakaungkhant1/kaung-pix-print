@@ -25,3 +25,9 @@
 - [x] Guests may read the four storefront switches (feature_flags policy)
 - [x] Verified phone + desktop as guest and as a temporary customer; no order placed
 - [ ] Real paid order after guest -> sign-in — not performed; waits on owner-approved purchase
+
+## MLBB Events Center redesign (MLBBDex)
+- [x] Saved MLBBDex copy (events, latest skins, update status) refreshed by the daily job; page reads only the saved copy
+- [x] Dark premium page: hero banner, Starlight showcase, events, latest skins, calendar, data update information
+- [x] Details, filters, sorting, month navigation, loading/empty/error states; verified on phone + desktop as a guest
+- [ ] First automatic daily run with the new MLBBDex step — runs 07:00 Myanmar time; first data load was done by hand from the live API
