@@ -1,0 +1,1 @@
+export const TELEGRAM_COMMUNITY_URL = "https://t.me/kaungdigitalstoreuser";

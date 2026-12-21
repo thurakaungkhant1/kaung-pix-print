@@ -1,5 +1,10 @@
 # Roadmap
 
+## Telegram community invitation
+- [x] Home header links to the user-provided Telegram group
+- [x] Global invitation with corner X and Join; dismiss for this opening, show again on fresh load
+- [x] Verified mobile/desktop X, navigation without reopening, fresh loads, Join and header destination (external navigation replayed)
+
 ## MLBB Events Center
 - [x] Database: events, sync runs, seen source articles; image storage (operator-logos/mlbb-events)
 - [x] Daily sync function (official MLBB Esports + MOONTON news, AI date extraction, pending review)

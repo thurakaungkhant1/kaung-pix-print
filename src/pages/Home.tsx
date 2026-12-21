@@ -23,6 +23,7 @@ import { useGameCatalog } from "@/hooks/useGameCatalog";
 import DesktopHome from "@/components/DesktopHome";
 import MlbbEventsSection from "@/components/mlbb/MlbbEventsSection";
 import { isMobileLegendsGame } from "@/lib/gameOrder";
+import { TELEGRAM_COMMUNITY_URL } from "@/lib/telegramCommunity";
 
 
 interface PromotionalBanner {
@@ -313,7 +314,7 @@ const Home = () => {
               </div>
               <div className="flex items-center gap-2">
                 <a
-                  href="https://t.me/kaungdigitalstore"
+                  href={TELEGRAM_COMMUNITY_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Join our Telegram group"

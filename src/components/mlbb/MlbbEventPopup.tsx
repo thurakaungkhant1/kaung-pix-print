@@ -13,7 +13,7 @@ const readDismissed = (): string[] => {
 const keyOf = (e: MlbbEvent) => `${e.id}:${e.popup_starts_at}:${e.popup_ends_at}`;
 
 /** Shows admin-scheduled MLBB events as a popup while inside their popup window. */
-const MlbbEventPopup = () => {
+const MlbbEventPopup = ({ paused = false }: { paused?: boolean }) => {
   const { pathname } = useLocation();
   const [now, setNow] = useState(() => Date.now());
   const [dismissed, setDismissed] = useState<string[]>(readDismissed);
@@ -53,7 +53,7 @@ const MlbbEventPopup = () => {
     try { sessionStorage.setItem(DISMISS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
   };
 
-  if (hiddenHere) return null;
+  if (hiddenHere || paused) return null;
   return (
     <MlbbEventDialog
       event={current}

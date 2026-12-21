@@ -2,13 +2,14 @@ import { useEffect, useState, FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Home, Gamepad2, ShoppingBag, User, Settings, Wallet, History, LogIn, Search,
-  Plus, Joystick, Headphones, ShieldCheck, Zap,
+  Plus, Joystick, Headphones, ShieldCheck, Zap, Send,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import NotificationBell from "@/components/NotificationBell";
 import logo from "@/assets/app-logo.png";
+import { TELEGRAM_COMMUNITY_URL } from "@/lib/telegramCommunity";
 
 // Desktop-only (lg+) professional game top-up store header. Mobile keeps BottomNav.
 const DesktopTopNav = () => {
@@ -101,6 +102,13 @@ const DesktopTopNav = () => {
             </form>
 
             <div className="ml-auto flex items-center gap-3">
+              {location.pathname === "/" && (
+                <a href={TELEGRAM_COMMUNITY_URL} target="_blank" rel="noopener noreferrer"
+                  aria-label="Join our Telegram group"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-nav-foreground/20 text-nav-foreground hover:bg-nav-foreground/10 transition-colors">
+                  <Send className="h-5 w-5" aria-hidden="true" />
+                </a>
+              )}
               {user ? (
                 <>
                   <Link to="/wallet-history" className="flex items-center gap-2.5 rounded-full border border-nav-foreground/15 bg-nav-foreground/5 py-1.5 pl-1.5 pr-4 hover:bg-nav-foreground/10 transition-colors">

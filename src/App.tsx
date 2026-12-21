@@ -4,6 +4,7 @@ import { useState, useEffect, lazy, Suspense } from "react";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import OfflineGame from "@/components/OfflineGame";
 import MlbbEventPopup from "@/components/mlbb/MlbbEventPopup";
+import TelegramJoinDialog from "@/components/TelegramJoinDialog";
 import SeasonalEffects from "@/components/seasonal/SeasonalEffects";
 import ChunkErrorBoundary from "@/components/ChunkErrorBoundary";
 import { supabase } from "@/integrations/supabase/client";
@@ -183,6 +184,9 @@ const PageLoader = () => (
 
 const App = () => {
   const [showLoading, setShowLoading] = useState(true);
+  // Kept above Routes: navigation and returning from Telegram do not reset dismissal.
+  // A fresh app load creates a new state and shows the invitation again.
+  const [telegramDismissed, setTelegramDismissed] = useState(false);
   const isOnline = useNetworkStatus();
 
   // Global callback invoked by the native Android app when a rewarded ad completes.
@@ -223,7 +227,8 @@ const App = () => {
               <PresenceTracker />
               <BanGate />
               <DesktopTopNav />
-              <MlbbEventPopup />
+              <MlbbEventPopup paused={!telegramDismissed} />
+              <TelegramJoinDialog open={!telegramDismissed} onDismiss={() => setTelegramDismissed(true)} />
               <SeasonalEffects />
               <ChunkErrorBoundary>
               <Suspense fallback={<PageLoader />}>
