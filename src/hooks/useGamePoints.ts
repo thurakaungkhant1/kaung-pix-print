@@ -38,12 +38,9 @@ export const useGamePoints = () => {
   }, [user]);
 
   const loadSettings = async () => {
-    const { data } = await supabase
-      .from("game_settings")
-      .select("*")
-      .order("updated_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    // Customers read only the point rules; the full record is admin-only.
+    const { data: rows } = await (supabase as any).rpc("game_points_public_settings");
+    const data = Array.isArray(rows) ? rows[0] : rows;
     if (data) setSettings({
       base_play_points: data.base_play_points,
       win_bonus_points: data.win_bonus_points,

@@ -78,6 +78,13 @@
       "when": 1797859962527,
       "tag": "0010_seasonal_effects_policy_tuning",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797863184131,
+      "tag": "0011_scope_shared_settings_reads",
+      "breakpoints": true
     }
   ]
 }

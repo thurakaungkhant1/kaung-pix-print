@@ -10,7 +10,7 @@ FEST = {"thingyan": {"start": "", "end": ""}, "new_year": {"start": "", "end": "
 
 async def ctx_for(browser, w, h, config, **kw):
     ctx = await browser.new_context(viewport={"width": w, "height": h}, **kw)
-    await ctx.route("**/rest/v1/seasonal_effects_settings**", lambda r: r.fulfill(json={"config": config}))
+    await ctx.route("**/rest/v1/rpc/seasonal_effects_config**", lambda r: r.fulfill(json=config or None))
     await ctx.route("https://study.kaungcomputer.com/api/kgameshop/games", lambda r: r.fulfill(json={"ok": True, "games": []}))
     page = await ctx.new_page()
     page.on("pageerror", lambda e: print("PAGEERROR:", e))
@@ -85,7 +85,7 @@ async def run(browser, w, h):
         ctx, page = await ctx_for(browser, w, h, config, **kw)
         if label == "customer switch":
             await ctx.add_init_script("if (location.origin === 'http://localhost:8080') localStorage.setItem('kaung_seasonal_effects_off', '1')")
-        async with page.expect_response("**/rest/v1/seasonal_effects_settings**"):
+        async with page.expect_response("**/rest/v1/rpc/seasonal_effects_config**"):
             await home(page)
         await expect(page.locator("#root > *").first).to_be_attached()
         await expect(layer(page)).to_have_count(0)

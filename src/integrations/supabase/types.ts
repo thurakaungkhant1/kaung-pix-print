@@ -3226,6 +3226,18 @@ export type Database = {
         Args: { _topic: string }
         Returns: boolean
       }
+      chat_earning_public_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cooldown_seconds: number
+          daily_cap: number
+          enabled: boolean
+          home_country: string
+          min_message_length: number
+          require_vpn: boolean
+          reward_per_message: number
+        }[]
+      }
       gallery_photos: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3237,6 +3249,17 @@ export type Database = {
           preview_image: string
           requires_pin: boolean
           shooting_date: string
+        }[]
+      }
+      game_points_public_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          base_play_points: number
+          cooldown_seconds: number
+          daily_limit: number
+          high_score_bonus_points: number
+          high_score_threshold: number
+          win_bonus_points: number
         }[]
       }
       generate_referral_code: {
@@ -3280,6 +3303,27 @@ export type Database = {
       }
       is_premium_active: { Args: { _user_id: string }; Returns: boolean }
       max_game_points_for: { Args: { _game: string }; Returns: number }
+      mini_game_public_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          game_id: string
+          is_active: boolean
+          points_override: number
+        }[]
+      }
+      mlbb_dex_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          events_count: number
+          last_attempt_at: string
+          last_success_at: string
+          skins_count: number
+          source_license: string
+          source_name: string
+          source_url: string
+          status: string
+        }[]
+      }
       mlbb_events_last_sync: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -3324,6 +3368,10 @@ export type Database = {
           last_seen_at: string
           name: string
         }[]
+      }
+      seasonal_effects_config: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       telegram_process_deposit: {
         Args: { p_action: string; p_deposit_id: string; p_notes?: string }

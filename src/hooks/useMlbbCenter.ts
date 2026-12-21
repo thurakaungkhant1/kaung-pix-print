@@ -37,12 +37,10 @@ export function useDexSyncState() {
   return useQuery({
     queryKey: ["mlbb-dex", "state"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("mlbb_dex_sync_state")
-        .select("status,last_attempt_at,last_success_at,events_count,skins_count,source_name,source_url,source_license")
-        .maybeSingle();
+      const { data, error } = await (supabase as any).rpc("mlbb_dex_status");
       if (error) throw error;
-      return (data ?? null) as DexSyncState | null;
+      const row = Array.isArray(data) ? data[0] : data;
+      return (row ?? null) as DexSyncState | null;
     },
     staleTime: 5 * 60_000,
   });

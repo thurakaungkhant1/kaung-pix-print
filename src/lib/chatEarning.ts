@@ -32,10 +32,9 @@ export const getChatEarningSettings = async (): Promise<ChatEarningSettings> => 
     return settingsCache.data;
   }
   try {
-    const { data } = await supabase
-      .from("chat_earning_settings")
-      .select("*")
-      .maybeSingle();
+    // Customers read only the values the app needs; the full record is admin-only.
+    const { data: rows } = await (supabase as any).rpc("chat_earning_public_settings");
+    const data = Array.isArray(rows) ? rows[0] : rows;
     const merged: ChatEarningSettings = { ...DEFAULT_SETTINGS, ...(data || {}) };
     settingsCache = { ts: Date.now(), data: merged };
     return merged;

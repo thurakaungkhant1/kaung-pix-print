@@ -14,9 +14,10 @@ const readCache = (): SeasonalSettings | undefined => {
 };
 
 export const fetchSeasonalSettings = async (): Promise<SeasonalSettings> => {
-  const { data, error } = await (supabase as any).from("seasonal_effects_settings").select("config").maybeSingle();
+  // Everyone reads only the animation setup; the full record is admin-only.
+  const { data, error } = await (supabase as any).rpc("seasonal_effects_config");
   if (error) throw error;
-  const settings = data ? normalizeSeasonalSettings(data.config) : DEFAULT_SEASONAL_SETTINGS;
+  const settings = data ? normalizeSeasonalSettings(data) : DEFAULT_SEASONAL_SETTINGS;
   try { localStorage.setItem(SEASONAL_CACHE_KEY, JSON.stringify(settings)); } catch { /* storage full or blocked */ }
   return settings;
 };
