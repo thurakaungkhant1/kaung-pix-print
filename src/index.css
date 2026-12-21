@@ -1162,7 +1162,7 @@ html.sfx-on .min-h-screen.bg-background { background-color: transparent; }
 .sfx-theme-rain .sfx-tint { background: linear-gradient(180deg, hsl(218 55% 32% / 0.14), hsl(218 55% 40% / 0.05) 55%, transparent); }
 .sfx-theme-snow .sfx-tint { background: linear-gradient(180deg, hsl(205 85% 68% / 0.12), transparent 55%); }
 .sfx-theme-thingyan .sfx-tint { background: linear-gradient(180deg, hsl(186 80% 45% / 0.13), hsl(200 85% 55% / 0.04) 60%, transparent); }
-.sfx-theme-thadingyut .sfx-tint { background: radial-gradient(120% 60% at 50% 0%, hsl(42 100% 58% / 0.18), transparent 70%); }
+.sfx-theme-thadingyut .sfx-tint { background: linear-gradient(180deg, hsl(198 72% 38% / 0.17), hsl(190 60% 50% / 0.07) 45%, hsl(40 100% 60% / 0.13) 78%, hsl(28 100% 56% / 0.2)); }
 .sfx-theme-tazaungdaing .sfx-tint { background: linear-gradient(180deg, hsl(245 55% 30% / 0.14), hsl(28 90% 55% / 0.05) 65%, transparent); }
 .sfx-theme-new_year .sfx-tint { background: radial-gradient(120% 55% at 50% 0%, hsl(46 100% 60% / 0.16), transparent 70%); }
 
@@ -1189,7 +1189,7 @@ html.sfx-on .min-h-screen.bg-background { background-color: transparent; }
 }
 
 /* Normal: slow motes drifting up */
-.sfx-mote, .sfx-lantern, .sfx-balloon { top: auto; bottom: -10%; animation-name: sfx-rise; }
+.sfx-mote, .sfx-lantern, .sfx-lanternfar, .sfx-balloon { top: auto; bottom: -10%; animation-name: sfx-rise; }
 .sfx-mote > i { border-radius: 50%; background: radial-gradient(circle, hsl(var(--primary) / 0.7), transparent 70%); }
 
 /* Thingyan */
@@ -1197,17 +1197,34 @@ html.sfx-on .min-h-screen.bg-background { background-color: transparent; }
 .sfx-ripple, .sfx-gold, .sfx-star { animation: none; }
 .sfx-ripple > i { border-radius: 50%; border: 1.5px solid hsl(186 78% 44%); animation: sfx-ripple var(--sfx-dur) ease-out var(--sfx-delay) infinite; }
 
-/* Thadingyut */
-.sfx-lantern { width: calc(var(--sfx-size) * 0.72); }
-.sfx-lantern > i {
-  position: relative; border-radius: 36% / 22%;
-  background: linear-gradient(180deg, hsl(46 100% 66%), hsl(28 96% 52%));
-  box-shadow: 0 0 12px 3px hsl(40 100% 58% / 0.55);
-  animation: sfx-sway 4.5s ease-in-out var(--sfx-delay) infinite alternate;
+/* Thadingyut: sky lanterns over a festival-night skyline, kept light so text stays readable */
+.sfx-lantern, .sfx-lanternfar { width: calc(var(--sfx-size) * 0.82); height: calc(var(--sfx-size) * 1.1); }
+.sfx-lantern > i, .sfx-lanternfar > i { position: relative; animation: sfx-sway 5s ease-in-out var(--sfx-delay) infinite alternate; }
+.sfx-lantern > i::before, .sfx-lanternfar > i::before {
+  content: ""; position: absolute; inset: -55%; border-radius: 50%;
+  background: radial-gradient(circle, hsl(38 100% 60% / 0.5), hsl(30 100% 56% / 0.18) 45%, transparent 70%);
 }
-.sfx-lantern > i::before, .sfx-lantern > i::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); background: hsl(18 70% 34%); }
-.sfx-lantern > i::before { top: -3px; width: 55%; height: 3px; border-radius: 2px; }
-.sfx-lantern > i::after { bottom: -6px; width: 2px; height: 6px; }
+.sfx-lantern > i::after, .sfx-lanternfar > i::after {
+  content: ""; position: absolute; inset: 0;
+  clip-path: polygon(0 14%, 6% 5%, 18% 0, 82% 0, 94% 5%, 100% 14%, 84% 100%, 16% 100%);
+  background: linear-gradient(180deg, hsl(10 88% 54%) 0 16%, hsl(20 96% 55%) 16% 34%, hsl(30 100% 56%) 34% 54%, hsl(40 100% 58%) 54% 74%, hsl(50 100% 70%) 74% 93%, hsl(22 65% 30%) 93%);
+}
+.sfx-confetti > i { clip-path: polygon(20% 0, 100% 15%, 80% 100%, 0 80%); background: hsl(196 75% 52%); animation: sfx-spin calc(var(--sfx-dur) / 3) linear var(--sfx-delay) infinite; }
+.sfx-skyline { position: absolute; left: 0; right: 0; bottom: 0; }
+.sfx-skyline::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 190%;
+  background: radial-gradient(60% 100% at 50% 100%, hsl(36 100% 58% / 0.34), hsl(28 100% 56% / 0.12) 55%, transparent 75%);
+}
+.sfx-skyline svg { position: relative; display: block; width: 100%; height: clamp(150px, 20vw, 300px); }
+.sfx-skyline-shape { fill: hsl(206 60% 20%); opacity: 0.2; }
+.sfx-skyline-lights { fill: hsl(42 100% 56%); opacity: 0.75; }
+/* Phones: sit above the bottom tab bar, with the ground continued underneath it. */
+.sfx-global .sfx-skyline { bottom: 3.5rem; }
+.sfx-global .sfx-skyline::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 3.5rem; background: hsl(206 60% 20% / 0.2); }
+@media (min-width: 1024px) {
+  .sfx-global .sfx-skyline { bottom: 0; }
+  .sfx-global .sfx-skyline::after { display: none; }
+}
 .sfx-gold > i { border-radius: 50%; background: radial-gradient(circle, hsl(46 100% 62%), hsl(40 100% 55% / 0) 72%); animation: sfx-twinkle var(--sfx-dur) ease-in-out var(--sfx-delay) infinite alternate; }
 
 /* Tazaungdaing */

@@ -34,8 +34,11 @@ const buildPieces = (theme: SeasonalTheme, count: number): Piece[] => {
       ];
     case "thadingyut":
       return [
-        ...many(count * 0.4, () => piece("lantern", [16, 24], [16, 26], [0.75, 0.95], 22)),
-        ...many(count * 0.6, () => piece("gold", [3, 6], [5, 9], [0.5, 0.9], 0, true)),
+        // Far lanterns first so the big, near ones float in front of them.
+        ...many(count * 0.3, () => piece("lanternfar", [10, 17], [30, 44], [0.55, 0.75], 14)),
+        ...many(count * 0.3, () => piece("lantern", [26, 44], [18, 28], [0.85, 1], 26)),
+        ...many(count * 0.2, () => piece("confetti", [5, 9], [11, 18], [0.45, 0.7], 46)),
+        ...many(count * 0.2, () => piece("gold", [3, 6], [5, 9], [0.5, 0.9], 0, true)),
       ];
     case "tazaungdaing":
       return [
@@ -51,6 +54,37 @@ const buildPieces = (theme: SeasonalTheme, count: number): Piece[] => {
       return many(count, () => piece("mote", [5, 9], [20, 34], [0.18, 0.3], 30));
   }
 };
+
+const CROWD = [305, 322, 338, 352, 371, 389, 412, 430, 448, 462, 481, 503, 522, 540, 575, 592, 610];
+
+/** Faint festival-night skyline (pagoda, tiered hall, roofs, crowd) along the bottom edge. */
+const ThadingyutSkyline = () => (
+  <div className="sfx-skyline">
+    <svg viewBox="0 0 1000 200" preserveAspectRatio="xMidYMax slice">
+      <g className="sfx-skyline-shape">
+        <rect x="0" y="186" width="1000" height="14" />
+        <path d="M0 186V160l40-22 40 22v-8l34-18 34 18v34ZM1000 186v-30l-46-26-40 24-34-16-40 22v26Z" />
+        <g transform="translate(160 31.3) scale(0.85)">
+          <path d="M0 182V152l35-20 35 20v30ZM70 182v-22l30-14 25 14v22Z" />
+          <path d="M190 20l4 40h-8ZM160 78l30-20 30 20h-8v12h-44V78ZM146 112l44-26 44 26h-10v14h-68v-14ZM130 150l60-30 60 30h-12v32h-96v-32Z" />
+          <path d="M400 30l4 40c4 25 14 35 20 55 8 20 28 25 38 57H338c10-32 30-37 38-57 6-20 16-30 20-55Z" />
+          <path d="M470 110l3 20c3 15 11 20 17 52h-40c6-32 14-37 17-52Z" />
+          <path d="M620 182v-32h-20l60-38 40 26 40-42 60 44v42ZM740 96l2-26 2 26Z" />
+          <circle cx="275" cy="162" r="20" /><circle cx="300" cy="170" r="14" /><circle cx="560" cy="166" r="18" /><circle cx="120" cy="168" r="16" />
+          {CROWD.map((x) => (
+            <g key={x}><circle cx={x} cy="168" r="3.2" /><rect x={x - 3} y="171" width="6" height="11" rx="2" /></g>
+          ))}
+        </g>
+      </g>
+      <g className="sfx-skyline-lights" transform="translate(160 31.3) scale(0.85)">
+        <rect x="160" y="160" width="8" height="12" /><rect x="186" y="160" width="8" height="12" /><rect x="212" y="160" width="8" height="12" />
+        <rect x="172" y="114" width="6" height="8" /><rect x="202" y="114" width="6" height="8" />
+        <rect x="640" y="160" width="8" height="10" /><rect x="700" y="158" width="8" height="10" /><rect x="760" y="160" width="8" height="10" />
+        <circle cx="400" cy="70" r="3" />
+      </g>
+    </svg>
+  </div>
+);
 
 interface Props {
   theme: SeasonalTheme;
@@ -76,6 +110,7 @@ const SeasonalLayer = ({ theme, intensity, contained, paused }: Props) => {
     >
       <div className="sfx-tint" />
       {theme === "rain" && intensity !== "low" && <div className="sfx-flash" />}
+      {theme === "thadingyut" && <ThadingyutSkyline />}
       {pieces.map((p, i) => (
         <span
           key={i}
