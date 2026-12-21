@@ -42,6 +42,7 @@ import { useGameCatalog } from "@/hooks/useGameCatalog";
 import { isDigitalVpsProduct } from "@/lib/gameOrder";
 import { KGameShopProducts } from "@/components/KGameShopProducts";
 import MlbbEventsEntry from "@/components/mlbb/MlbbEventsEntry";
+import { mobileShopSelection } from "@/lib/homeProducts";
 import { MLBB_GAME_IDS } from "@/lib/mlbbEvents";
 import { isMobileLegendsGame } from "@/lib/gameOrder";
 
@@ -138,7 +139,7 @@ const GamePage = () => {
   const [digitalCats, setDigitalCats] = useState<{ id: string; name: string; icon: string | null }[]>([]);
   const { enabled: mobileServicesEnabled } = useFeatureFlag("mobile_services", true);
   const { enabled: digitalProductsEnabled } = useFeatureFlag("digital_products", true);
-  const { allItems: catalogGames, digitalProducts: digitalVpsProducts, loading: catalogLoading, error: catalogError, reload: reloadCatalog } = useGameCatalog();
+  const { allItems: catalogGames, loading: catalogLoading, error: catalogError, reload: reloadCatalog } = useGameCatalog();
   const [operators, setOperators] = useState<{ name: string; logo_url: string | null }[]>(
     DEFAULT_OPERATORS.map((name) => ({ name, logo_url: null }))
   );
@@ -352,6 +353,12 @@ const GamePage = () => {
   useEffect(() => {
     if (!searchParams.has("g")) {
       if (searchParams.get("view") === "shop") setSelectedGameCategory(null);
+      const mobileSelection = mobileShopSelection(searchParams);
+      if (mobileSelection) {
+        setActiveCategory("mobile");
+        setSelectedMobileService(null);
+        setSelectedOperator(mobileSelection.operator);
+      }
       return;
     }
     const g = searchParams.get("g") || "";
@@ -1521,14 +1528,6 @@ const GamePage = () => {
               {catalogError && <div className="text-center text-sm text-destructive">{catalogError}<Button variant="outline" size="sm" onClick={reloadCatalog}>Retry</Button></div>}
               {catalogLoading && <p className="text-center text-sm text-muted-foreground">Loading digital products…</p>}
               <div className="grid grid-cols-2 gap-3">
-                {digitalVpsProducts.map((item) => (
-                  <button key={item.id} onClick={() => navigate(`/game?view=shop&g=${encodeURIComponent(item.category_key)}`)}
-                    className="rounded-2xl bg-card border border-border/60 p-4 text-left hover:border-primary/40 hover:shadow-lg transition-all">
-                    {item.image_url && <img src={item.image_url} alt="" className="h-14 w-14 rounded-xl object-cover bg-muted" />}
-                    <p className="text-sm font-bold mt-1 truncate">{item.name}</p>
-                    <p className="text-[11px] text-muted-foreground">Tap to browse</p>
-                  </button>
-                ))}
                 {digitalCats.length === 0 ? (
                   <button
                     onClick={() => navigate("/category/Digital%20Products")}

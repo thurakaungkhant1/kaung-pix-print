@@ -21,7 +21,7 @@ import appLogo from "@/assets/app-logo.png";
 import NotificationBell from "@/components/NotificationBell";
 import { useGameCatalog } from "@/hooks/useGameCatalog";
 import DesktopHome from "@/components/DesktopHome";
-import MlbbEventsSection from "@/components/mlbb/MlbbEventsSection";
+import HomeProducts from "@/components/HomeProducts";
 import { isMobileLegendsGame } from "@/lib/gameOrder";
 import { TELEGRAM_COMMUNITY_URL } from "@/lib/telegramCommunity";
 
@@ -82,7 +82,7 @@ const EARN_POINTS_GAMES = [
 ];
 
 const Home = () => {
-  const { games: catalogGames, loading: gamesLoading, error: gamesError, reload: reloadGames } = useGameCatalog();
+  const { games: catalogGames, digitalProducts, loading: gamesLoading, error: gamesError, reload: reloadGames } = useGameCatalog();
   const [digitalCats, setDigitalCats] = useState<DigitalCategory[]>([]);
   const [digitalLoading, setDigitalLoading] = useState(true);
   const [digitalError, setDigitalError] = useState<string | null>(null);
@@ -292,6 +292,7 @@ const Home = () => {
             walletBalance={walletBalance}
             totalCoins={totalCoins}
             signedIn={!!user}
+            digitalProducts={digitalProducts}
           />
           <div className="lg:hidden">
           {/* ── Hero: brand, balance card, quick actions ── */}
@@ -346,7 +347,7 @@ const Home = () => {
               <div className="absolute -top-16 -right-10 w-44 h-44 rounded-full bg-white/20 blur-3xl pointer-events-none" />
               <div className="absolute -bottom-20 -left-12 w-48 h-48 rounded-full bg-black/20 blur-3xl pointer-events-none" />
 
-              <div className="relative p-5">
+              <div className="relative p-3.5">
                 <div className="flex items-start justify-between">
                   <div className="inline-flex items-center gap-2">
                     <span className="w-8 h-8 rounded-xl bg-primary-foreground/15 border border-primary-foreground/20 flex items-center justify-center backdrop-blur-sm">
@@ -356,7 +357,6 @@ const Home = () => {
                       <p className="text-[10px] uppercase tracking-[0.2em] text-primary-foreground/70 font-semibold">
                         Wallet balance
                       </p>
-                      <p className="text-[11px] text-primary-foreground/60 font-medium -mt-0.5">Kaung Digital Store</p>
                     </div>
                   </div>
                   <button
@@ -370,22 +370,22 @@ const Home = () => {
                   </button>
                 </div>
 
-                <div className="mt-5 flex items-end gap-2">
-                  <p className="text-[34px] leading-none font-display font-black tabular-nums tracking-tight text-primary-foreground">
+                <div className="mt-2 flex items-end gap-2">
+                  <p className="text-[26px] leading-none font-display font-black tabular-nums tracking-tight text-primary-foreground">
                     {formatMMK(walletBalance)}
                   </p>
                 </div>
 
-                <div className="mt-5 grid grid-cols-2 gap-2">
+                <div className="mt-3 grid grid-cols-2 gap-2">
                   <button
                     onClick={() => navigate('/top-up')}
-                    className="h-11 rounded-2xl bg-primary-foreground text-primary font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-lg active:scale-[0.98] transition"
+                    className="h-9 rounded-xl bg-primary-foreground text-primary font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-lg active:scale-[0.98] transition"
                   >
                     <Wallet className="h-4 w-4" /> Top Up
                   </button>
                   <button
                     onClick={() => navigate('/wallet-history')}
-                    className="h-11 rounded-2xl bg-primary-foreground/15 border border-primary-foreground/25 text-primary-foreground font-bold text-xs inline-flex items-center justify-center gap-1.5 backdrop-blur-sm active:scale-[0.98] transition"
+                    className="h-9 rounded-xl bg-primary-foreground/15 border border-primary-foreground/25 text-primary-foreground font-bold text-xs inline-flex items-center justify-center gap-1.5 backdrop-blur-sm active:scale-[0.98] transition"
                   >
                     <Receipt className="h-4 w-4" /> History
                   </button>
@@ -393,7 +393,7 @@ const Home = () => {
               </div>
             </motion.div>
           </header>
-
+          <div className="px-5 py-3"><HomeProducts items={digitalProducts} /></div>
 
           {/* ── Game Shop ── */}
           <AnimatedSection delay={0.05}>
@@ -439,10 +439,6 @@ const Home = () => {
                   : catalogGames.slice(0, 3).map(renderGameTile)}
               </div>
               )}
-              {/* MLBB events slider sits right after the first Game Shop row */}
-              <div className="-mx-5 mt-4">
-                <MlbbEventsSection variant="mobile" />
-              </div>
 
             </section>
           </AnimatedSection>

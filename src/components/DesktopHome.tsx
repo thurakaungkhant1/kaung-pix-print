@@ -8,7 +8,7 @@ import {
 import { cn } from "@/lib/utils";
 import heroImage from "@/assets/desktop-hero.jpg";
 import type { GameCatalogItem } from "@/hooks/useGameCatalog";
-import MlbbEventsSection from "@/components/mlbb/MlbbEventsSection";
+import HomeProducts from "@/components/HomeProducts";
 import { isMobileLegendsGame } from "@/lib/gameOrder";
 
 interface Banner {
@@ -22,6 +22,7 @@ interface Banner {
 
 interface Props {
   games: GameCatalogItem[];
+  digitalProducts: GameCatalogItem[];
   gamesLoading: boolean;
   gamesError: string | null;
   reloadGames: () => void;
@@ -60,7 +61,7 @@ const SectionTitle = ({ title, subtitle, action }: { title: string; subtitle?: s
 );
 
 const DesktopHome = ({
-  games, gamesLoading, gamesError, reloadGames, banners, bannerBackground, walletBalance, totalCoins, signedIn,
+  games, digitalProducts, gamesLoading, gamesError, reloadGames, banners, bannerBackground, walletBalance, totalCoins, signedIn,
 }: Props) => {
   const navigate = useNavigate();
   const [slide, setSlide] = useState(0);
@@ -151,7 +152,7 @@ const DesktopHome = ({
 
         {/* Wallet panel */}
         <aside className="col-span-4 flex flex-col gap-4">
-          <div className="relative flex-1 overflow-hidden rounded-3xl p-6 text-primary-foreground shadow-xl" style={{ background: "var(--gradient-primary)" }}>
+          <div className="relative overflow-hidden rounded-3xl p-4 text-primary-foreground shadow-xl" style={{ background: "var(--gradient-primary)" }}>
             <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-primary-foreground/15 blur-2xl" />
             <div className="relative">
               <div className="flex items-center justify-between">
@@ -160,10 +161,10 @@ const DesktopHome = ({
                   <Sparkles className="h-3.5 w-3.5 text-highlight" /> {totalCoins.toLocaleString()} coins
                 </button>
               </div>
-              <p className="mt-4 text-4xl font-display font-black tabular-nums tracking-tight">
+              <p className="mt-2 text-3xl font-display font-black tabular-nums tracking-tight">
                 {Math.round(walletBalance).toLocaleString()} <span className="text-lg font-bold text-primary-foreground/75">MMK</span>
               </p>
-              <div className="mt-6 grid grid-cols-[1fr_1fr] gap-2">
+              <div className="mt-3 grid grid-cols-[1fr_1fr] gap-2">
                 <button onClick={() => navigate(signedIn ? "/top-up" : "/auth/login")} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-primary-foreground text-sm font-bold text-primary">
                   <Wallet className="h-4 w-4" /> Top Up
                 </button>
@@ -206,6 +207,7 @@ const DesktopHome = ({
       </section>
 
       {/* ── Popular games ── */}
+      <div className="mx-auto mt-6 max-w-7xl px-8"><HomeProducts items={digitalProducts} /></div>
       <section className="mx-auto mt-12 max-w-7xl px-8">
         <SectionTitle
           title="Popular Games"
@@ -234,8 +236,6 @@ const DesktopHome = ({
         )}
       </section>
 
-      {/* ── MLBB events (after the first Popular Games row) ── */}
-      <MlbbEventsSection variant="desktop" />
 
       {/* ── How it works ── */}
       <section className="mx-auto mt-14 max-w-7xl px-8">

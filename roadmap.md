@@ -1,5 +1,11 @@
 # Roadmap
 
+## Home product shortcuts
+- [x] Compact wallet; MLBB Events button above Game Shop
+- [x] Move Telegram/BIGO entry cards from Shop Digital to Home without changing checkout
+- [x] Mytel/U9/ATOM shortcuts open Shop Mobile with operator selected
+- [x] Verified phone/desktop links with replayed catalogue; live Home also shows VPS Telegram/BIGO and mobile shortcuts; no orders placed
+
 ## Telegram community invitation
 - [x] Home header links to the user-provided Telegram group
 - [x] Global invitation with corner X and Join; dismiss for this opening, show again on fresh load
