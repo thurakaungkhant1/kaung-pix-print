@@ -126,7 +126,7 @@ export const PARTICLE_COUNTS: Record<SeasonalTheme, Record<Intensity, number>> =
   snow: { low: 10, medium: 18, high: 28 },
   thingyan: { low: 10, medium: 16, high: 24 },
   thadingyut: { low: 12, medium: 20, high: 30 },
-  tazaungdaing: { low: 8, medium: 13, high: 18 },
+  tazaungdaing: { low: 10, medium: 16, high: 24 },
   new_year: { low: 9, medium: 15, high: 22 },
 };
 
