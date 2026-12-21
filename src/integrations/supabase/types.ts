@@ -2764,6 +2764,28 @@ export type Database = {
         }
         Relationships: []
       }
+      seasonal_effects_settings: {
+        Row: {
+          config: NonNullable<Json>
+          id: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          config?: NonNullable<Json>
+          id?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          config?: NonNullable<Json>
+          id?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       shop_categories: {
         Row: {
           created_at: string

@@ -599,7 +599,8 @@
   
   .ripple::after {
     content: '';
-    @apply absolute inset-0 rounded-inherit;
+    @apply absolute inset-0;
+    border-radius: inherit;
     background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), hsl(var(--primary) / 0.15) 0%, transparent 60%);
     opacity: 0;
     transition: opacity 0.3s;
@@ -1145,4 +1146,104 @@
 /* Desktop game-shop layout: page sticky headers sit under the fixed top nav */
 @media (min-width: 1024px) {
   body.has-desktop-topnav .sticky.top-0 { top: 6.75rem; }
+}
+
+/* ───────── Seasonal Effects (decorative, behind page content) ───────── */
+/* Page shells share the body colour, so letting them go see-through shows the
+   particles in the gaps between cards without changing how any page looks. */
+html.sfx-on .min-h-screen.bg-background { background-color: transparent; }
+
+.sfx-layer { pointer-events: none; overflow: hidden; contain: strict; user-select: none; }
+.sfx-global { position: fixed; inset: 0; z-index: -1; --sfx-h: 112vh; }
+.sfx-contained { position: absolute; inset: 0; z-index: 0; --sfx-h: 340px; }
+.sfx-paused *, .sfx-paused *::before, .sfx-paused *::after { animation-play-state: paused !important; }
+
+.sfx-tint { position: absolute; inset: 0; }
+.sfx-theme-rain .sfx-tint { background: linear-gradient(180deg, hsl(218 55% 32% / 0.14), hsl(218 55% 40% / 0.05) 55%, transparent); }
+.sfx-theme-snow .sfx-tint { background: linear-gradient(180deg, hsl(205 85% 68% / 0.12), transparent 55%); }
+.sfx-theme-thingyan .sfx-tint { background: linear-gradient(180deg, hsl(186 80% 45% / 0.13), hsl(200 85% 55% / 0.04) 60%, transparent); }
+.sfx-theme-thadingyut .sfx-tint { background: radial-gradient(120% 60% at 50% 0%, hsl(42 100% 58% / 0.18), transparent 70%); }
+.sfx-theme-tazaungdaing .sfx-tint { background: linear-gradient(180deg, hsl(245 55% 30% / 0.14), hsl(28 90% 55% / 0.05) 65%, transparent); }
+.sfx-theme-new_year .sfx-tint { background: radial-gradient(120% 55% at 50% 0%, hsl(46 100% 60% / 0.16), transparent 70%); }
+
+.sfx-flash { position: absolute; inset: 0; background: hsl(215 100% 92%); opacity: 0; animation: sfx-flash 19s linear infinite; }
+
+.sfx-p {
+  position: absolute; top: -8%; display: block;
+  width: var(--sfx-size); height: var(--sfx-size); opacity: var(--sfx-o);
+  will-change: transform;
+  animation: sfx-fall var(--sfx-dur) linear var(--sfx-delay) infinite;
+}
+.sfx-p > i { display: block; width: 100%; height: 100%; }
+
+/* Rain */
+.sfx-rain { width: 2px; }
+.sfx-rain > i { width: 1.5px; border-radius: 1px; background: linear-gradient(180deg, transparent, hsl(214 60% 50%)); transform: rotate(9deg); }
+
+/* Snow */
+.sfx-snow > i {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 25%, hsl(205 80% 84%) 100%);
+  box-shadow: 0 0 5px hsl(205 75% 66% / 0.75);
+  animation: sfx-sway calc(var(--sfx-dur) / 3) ease-in-out var(--sfx-delay) infinite alternate;
+}
+
+/* Normal: slow motes drifting up */
+.sfx-mote, .sfx-lantern, .sfx-balloon { top: auto; bottom: -10%; animation-name: sfx-rise; }
+.sfx-mote > i { border-radius: 50%; background: radial-gradient(circle, hsl(var(--primary) / 0.7), transparent 70%); }
+
+/* Thingyan */
+.sfx-drop > i { border-radius: 0 50% 50% 50%; transform: rotate(45deg); background: linear-gradient(135deg, hsl(190 90% 72%), hsl(196 85% 46%)); }
+.sfx-ripple, .sfx-gold, .sfx-star { animation: none; }
+.sfx-ripple > i { border-radius: 50%; border: 1.5px solid hsl(186 78% 44%); animation: sfx-ripple var(--sfx-dur) ease-out var(--sfx-delay) infinite; }
+
+/* Thadingyut */
+.sfx-lantern { width: calc(var(--sfx-size) * 0.72); }
+.sfx-lantern > i {
+  position: relative; border-radius: 36% / 22%;
+  background: linear-gradient(180deg, hsl(46 100% 66%), hsl(28 96% 52%));
+  box-shadow: 0 0 12px 3px hsl(40 100% 58% / 0.55);
+  animation: sfx-sway 4.5s ease-in-out var(--sfx-delay) infinite alternate;
+}
+.sfx-lantern > i::before, .sfx-lantern > i::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); background: hsl(18 70% 34%); }
+.sfx-lantern > i::before { top: -3px; width: 55%; height: 3px; border-radius: 2px; }
+.sfx-lantern > i::after { bottom: -6px; width: 2px; height: 6px; }
+.sfx-gold > i { border-radius: 50%; background: radial-gradient(circle, hsl(46 100% 62%), hsl(40 100% 55% / 0) 72%); animation: sfx-twinkle var(--sfx-dur) ease-in-out var(--sfx-delay) infinite alternate; }
+
+/* Tazaungdaing */
+.sfx-balloon { width: calc(var(--sfx-size) * 0.8); }
+.sfx-balloon > i {
+  position: relative; border-radius: 50% 50% 40% 40% / 60% 60% 40% 40%;
+  background: linear-gradient(180deg, hsl(14 88% 58%), hsl(36 100% 60%) 68%, hsl(50 100% 78%));
+  box-shadow: 0 6px 14px 2px hsl(36 100% 58% / 0.5);
+  animation: sfx-sway 6s ease-in-out var(--sfx-delay) infinite alternate;
+}
+.sfx-balloon > i::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 34%; height: 4px; transform: translateX(-50%); border-radius: 0 0 3px 3px; background: hsl(20 65% 32%); }
+.sfx-star > i { background: hsl(44 100% 56%); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: sfx-twinkle var(--sfx-dur) ease-in-out var(--sfx-delay) infinite alternate; }
+
+/* Myanmar New Year: padauk petals */
+.sfx-petal > i { border-radius: 80% 0 55% 50% / 55% 0 80% 50%; background: linear-gradient(135deg, hsl(50 100% 66%), hsl(38 100% 54%)); animation: sfx-spin calc(var(--sfx-dur) / 2.5) linear var(--sfx-delay) infinite; }
+
+.sfx-greeting {
+  position: fixed; left: 50%; top: 4.25rem; z-index: 45; pointer-events: none;
+  max-width: calc(100vw - 2rem); padding: 0.45rem 1rem; border-radius: 9999px;
+  font-size: 0.8125rem; font-weight: 600; text-align: center;
+  color: hsl(var(--foreground)); background: hsl(var(--card) / 0.94);
+  border: 1px solid hsl(var(--border)); box-shadow: 0 6px 20px hsl(var(--foreground) / 0.08);
+  opacity: 0; transform: translate3d(-50%, -8px, 0);
+  animation: sfx-greet 7s ease-out 0.6s 1 forwards;
+}
+@media (min-width: 1024px) { .sfx-greeting { top: 7.75rem; } }
+
+@keyframes sfx-fall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--sfx-drift), var(--sfx-h), 0); } }
+@keyframes sfx-rise { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--sfx-drift), calc(var(--sfx-h) * -1.12), 0); } }
+@keyframes sfx-sway { from { transform: translate3d(-7px, 0, 0); } to { transform: translate3d(7px, 0, 0); } }
+@keyframes sfx-spin { from { transform: rotate3d(1, 1, 0.4, 0deg); } to { transform: rotate3d(1, 1, 0.4, 360deg); } }
+@keyframes sfx-twinkle { from { opacity: 0.15; transform: scale(0.7); } to { opacity: 1; transform: scale(1.1); } }
+@keyframes sfx-ripple { 0% { opacity: 0.8; transform: scale(0.1); } 70%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes sfx-flash { 0%, 91.5%, 93.2%, 100% { opacity: 0; } 92% { opacity: 0.16; } 92.5% { opacity: 0.03; } 92.9% { opacity: 0.11; } }
+@keyframes sfx-greet { 0% { opacity: 0; transform: translate3d(-50%, -8px, 0); } 8%, 82% { opacity: 1; transform: translate3d(-50%, 0, 0); } 100% { opacity: 0; transform: translate3d(-50%, -8px, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sfx-layer, .sfx-greeting { display: none !important; }
 }

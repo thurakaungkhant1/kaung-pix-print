@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { useSeasonalOptOut } from "@/components/seasonal/SeasonalEffects";
+import { Sparkles as SeasonalIcon } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -66,6 +68,7 @@ const Account = () => {
   const { unread: supportUnread } = useSupportUnread();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [seasonalOff, setSeasonalOff] = useSeasonalOptOut();
   const [isMobileAdmin, setIsMobileAdmin] = useState(false);
   const [resellerEmail, setResellerEmail] = useState<string | null>(null);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -899,6 +902,15 @@ const Account = () => {
         </TabsContent>
 
         <TabsContent value="about" className="mt-4 space-y-4">
+          <SectionCard>
+            <div className="w-full flex items-center gap-3 px-4 py-3.5">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-amber-500/10">
+                <SeasonalIcon className="h-4 w-4 text-amber-600" />
+              </div>
+              <label htmlFor="seasonal-animations" className="flex-1 text-left text-[15px] font-medium">Seasonal animations</label>
+              <Switch id="seasonal-animations" checked={!seasonalOff} onCheckedChange={(on) => setSeasonalOff(!on)} />
+            </div>
+          </SectionCard>
           <SectionCard>
             <Row
               icon={ShieldCheck}

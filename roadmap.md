@@ -36,3 +36,11 @@
 - [x] Remove manual price without deleting product/order history; return to current saved MMK rate
 - [x] Telegram username, purchase reminder and Stars/Premium heading only on Telegram pages
 - [x] Verified phone/desktop with temporary admin and replayed package/rate writes; no real order or production price changes
+
+## Global Seasonal Animation System
+- [x] Separate settings table (public read, admin-only write); no existing table or data changed
+- [x] Global overlay behind content: Rain, Snow, Normal, Thingyan, Thadingyut, Tazaungdaing, Myanmar New Year
+- [x] Automatic choice by Myanmar date (festival first, then season, else Normal); manual mode; Low/Medium/High
+- [x] Admin > Seasonal Effects page with preview before saving; customer on/off switch in Account > About
+- [x] Verified phone + desktop as guest and with a temporary admin; test row and role removed afterwards
+- [ ] Real low-end Android phone / Capacitor app check — not possible from here; waits on the owner trying the published app

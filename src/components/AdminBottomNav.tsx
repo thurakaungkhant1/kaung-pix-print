@@ -60,6 +60,7 @@ const AdminBottomNav = ({ activeTab, onTabChange, pendingOrders = 0, pendingDepo
         { id: "kgameshop", label: "KGameShop API", route: "/admin/kgameshop" },
         { id: "resellers", label: "Resellers", route: "/admin/resellers" },
         { id: "mlbb-events", label: "MLBB Events", route: "/admin/mlbb-events" },
+        { id: "seasonal-effects", label: "Seasonal Effects", route: "/admin/seasonal-effects" },
         ...catalogGames.map((g) => ({
           id: `game-${g.id}`,
           label: `${g.short_name || g.name} Packages`,

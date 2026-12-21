@@ -64,6 +64,20 @@
       "when": 1797492812677,
       "tag": "0008_mlbb_dex_cache",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797859948515,
+      "tag": "0009_seasonal_effects_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797859962527,
+      "tag": "0010_seasonal_effects_policy_tuning",
+      "breakpoints": true
     }
   ]
 }

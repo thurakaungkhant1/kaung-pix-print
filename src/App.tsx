@@ -4,6 +4,7 @@ import { useState, useEffect, lazy, Suspense } from "react";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import OfflineGame from "@/components/OfflineGame";
 import MlbbEventPopup from "@/components/mlbb/MlbbEventPopup";
+import SeasonalEffects from "@/components/seasonal/SeasonalEffects";
 import ChunkErrorBoundary from "@/components/ChunkErrorBoundary";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/toaster";
@@ -114,6 +115,7 @@ const GameCatalogManage = lazy(() => import("./pages/admin/GameCatalogManage"));
 const KGameShopManage = lazy(() => import("./pages/admin/KGameShopManage"));
 const ResellersManage = lazy(() => import("./pages/admin/ResellersManage"));
 const MlbbEventsManage = lazy(() => import("./pages/admin/MlbbEventsManage"));
+const SeasonalEffectsManage = lazy(() => import("./pages/admin/SeasonalEffectsManage"));
 const MlbbEvents = lazy(() => import("./pages/MlbbEvents"));
 const NotificationsManage = lazy(() => import("./pages/admin/NotificationsManage"));
 const MiniGamesManage = lazy(() => import("./pages/admin/MiniGamesManage"));
@@ -222,6 +224,7 @@ const App = () => {
               <BanGate />
               <DesktopTopNav />
               <MlbbEventPopup />
+              <SeasonalEffects />
               <ChunkErrorBoundary>
               <Suspense fallback={<PageLoader />}>
                 <Routes>
@@ -397,6 +400,7 @@ const App = () => {
                     </ProtectedAdminRoute>
                   }
                 />
+                <Route path="/admin/seasonal-effects" element={<ProtectedAdminRoute><SeasonalEffectsManage /></ProtectedAdminRoute>} />
                 <Route path="/mlbb-events" element={<PublicRoute><MlbbEvents /></PublicRoute>} />
 
                 <Route

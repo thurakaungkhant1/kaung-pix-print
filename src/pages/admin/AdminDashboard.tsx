@@ -969,6 +969,7 @@ const AdminDashboard = () => {
         label: "Settings",
         items: [
           { id: "api-settings", label: "API Settings", icon: Zap, badge: 0, route: "/admin/api-settings" },
+          { id: "seasonal-effects", label: "Seasonal Effects", icon: Sparkles, badge: 0, route: "/admin/seasonal-effects" },
           { id: "security", label: "Security", icon: Settings, badge: 0, route: "/admin/security" },
           { id: "settings", label: "Settings", icon: Settings, badge: 0 },
         ]
