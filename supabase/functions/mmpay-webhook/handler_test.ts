@@ -138,19 +138,56 @@ for (const [name, remote, detail] of [
   });
 }
 
-Deno.test("webhook in a currency MyanMyanPay does not confirm is not credited", async () => {
+Deno.test("a success that is not in MMK is recorded and never credited", async () => {
   const db = fakeDb();
-  await send(db, { body: { ...hook, currency: "USD" } });
-  assertEquals([db.events[0].result, db.events[0].detail], ["recheck_mismatch", "currency not confirmed by MyanMyanPay"]);
-  assertEquals(db.rpcCalls.length, 0);
+  const r = await send(db, { body: { ...hook, currency: "USD" } });
+  assertEquals([db.events[0].result, db.events[0].detail], ["amount_out_of_limits", "currency is not MMK"]);
+  assertEquals([r.api.calls.length, db.rpcCalls.length], [0, 0]);
 });
+
+for (const [amount, detail] of [
+  [999, "amount is below the 1000 MMK minimum"],
+  [500001, "amount is above the 500000 MMK maximum"],
+  [1000.5, "amount is not whole MMK"],
+] as const) {
+  Deno.test(`deposit limits: a success for ${amount} MMK is acknowledged, recorded and never credited`, async () => {
+    const db = fakeDb();
+    const r = await send(db, { body: { ...hook, amount }, remote: { ...remoteOk, amount } });
+    assertEquals([r.status, r.body], [200, { received: true }]);
+    assertEquals([db.events[0].result, db.events[0].detail], ["amount_out_of_limits", detail]);
+    assertEquals([r.api.calls.length, db.rpcCalls.length], [0, 0]);
+  });
+}
+
+Deno.test("deposit limits: exactly 1,000 and exactly 500,000 MMK are allowed through", async () => {
+  for (const amount of [1000, 500000]) {
+    const db = fakeDb();
+    await send(db, { body: { ...hook, amount }, remote: { ...remoteOk, amount } });
+    assertEquals(db.rpcCalls.map((c) => c.p_amount), [amount]);
+  }
+});
+
+for (const [name, keys] of [
+  ["live keys", { MMPAY_SECRET_KEY: "sk_live_unit", MMPAY_PUBLISHABLE_KEY: "pk_live_unit" }],
+  ["a live secret key with a test publishable key", { MMPAY_SECRET_KEY: "sk_live_unit", MMPAY_PUBLISHABLE_KEY: "pk_test_unit" }],
+  ["a test secret key with a live publishable key", { MMPAY_SECRET_KEY: "sk_test_unit", MMPAY_PUBLISHABLE_KEY: "pk_live_unit" }],
+] as const) {
+  Deno.test(`production disabled: with ${name} the webhook answers 503 and stores, checks and credits nothing`, async () => {
+    const db = fakeDb();
+    const nonce = "1766558000000";
+    const signature = await mmpaySignature(keys.MMPAY_SECRET_KEY, nonce, JSON.stringify(hook));
+    const r = await send(db, { env: { ...ENV, ...keys }, nonce, signature });
+    assertEquals(r.status, 503);
+    assertEquals([db.events.length, r.api.calls.length, db.rpcCalls.length], [0, 0, 0]);
+  });
+}
 
 Deno.test("MyanMyanPay unreachable or re-check keys missing: retry is requested and nothing is credited", async () => {
   let db = fakeDb();
   assertEquals((await send(db, { remote: null })).status, 502);
   assertEquals([db.events[0].result, db.rpcCalls.length], ["recheck_failed", 0]);
   db = fakeDb();
-  assertEquals((await send(db, { env: { MMPAY_SECRET_KEY: ENV.MMPAY_SECRET_KEY } })).status, 503);
+  assertEquals((await send(db, { env: { MMPAY_SECRET_KEY: ENV.MMPAY_SECRET_KEY, MMPAY_PUBLISHABLE_KEY: ENV.MMPAY_PUBLISHABLE_KEY } })).status, 503);
   assertEquals([db.events[0].result, db.rpcCalls.length], ["recheck_unavailable", 0]);
 });
 

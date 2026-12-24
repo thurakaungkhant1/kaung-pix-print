@@ -1,7 +1,8 @@
 // MyanMyanPay webhook request handling, separated from index.ts so it can be tested
 // with a fake database and a fake MyanMyanPay API. Behaviour is unchanged.
 import {
-  fetchMmpayPayment, mmpayEnvironment, MmpayWebhookSchema, recheckProblem, sha256Hex, verifyMmpaySignature,
+  depositProblem, fetchMmpayPayment, mmpayEnvironment, mmpayTestKeysOnly, MmpayWebhookSchema, recheckProblem, sha256Hex,
+  verifyMmpaySignature,
 } from "./mmpay.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -19,6 +20,13 @@ export async function handleMmpayWebhook(req: Request, { env, admin, fetcher, co
 
   const secretKey = env("MMPAY_SECRET_KEY") ?? "";
   if (!secretKey) { console.error("MMPAY_SECRET_KEY not configured"); return json({ error: "Webhook not configured" }, 503); }
+
+  // Sandbox test mode only: with anything but a pair of test keys the webhook does nothing at all.
+  const publishableKey = env("MMPAY_PUBLISHABLE_KEY") ?? "";
+  if (!mmpayTestKeysOnly(secretKey, publishableKey)) {
+    console.error("mmpay webhook refused: production payments are disabled (test keys required)");
+    return json({ error: "Production payments are disabled" }, 503);
+  }
 
   const raw = await req.text();
   if (raw.length > MAX_BODY) return json({ error: "Payload too large" }, 413);
@@ -72,11 +80,16 @@ export async function handleMmpayWebhook(req: Request, { env, admin, fetcher, co
   const note = (result: string, detail: string | null) =>
     admin.from("mmpay_webhook_events").update({ result, detail }).eq("id", eventId);
 
-  const publishableKey = env("MMPAY_PUBLISHABLE_KEY") ?? "";
   const environment = mmpayEnvironment(secretKey, publishableKey);
 
   // Before crediting, confirm the success and our application ID with MyanMyanPay itself.
   if (hook.status === "SUCCESS") {
+    // A success outside the deposit limits, or not in MMK, is never credited.
+    const limitProblem = depositProblem(hook.amount, hook.currency);
+    if (limitProblem) {
+      await note("amount_out_of_limits", limitProblem);
+      return received();
+    }
     const { data: pay } = await admin.from("mmpay_payments").select("status").eq("order_id", hook.orderId).maybeSingle();
     if (pay?.status === "pending") {
       const appId = env("MMPAY_APP_ID") ?? "";

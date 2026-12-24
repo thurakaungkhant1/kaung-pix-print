@@ -59,5 +59,8 @@
 ## MyanMyanPay webhook
 - [x] `mmpay_payments`, `mmpay_webhook_events`, service-only `mmpay_apply_webhook`; existing tables and balances untouched
 - [x] `mmpay-webhook` deployed; signature unit tests pass; crediting rule checked with a throwaway account (removed)
-- [ ] Sandbox credentials (MMPAY_SECRET_KEY, MMPAY_APP_ID, MMPAY_PUBLISHABLE_KEY, MMPAY_API_BASE_URL) — waits on the owner; then a real sandbox webhook test
+- [x] Sandbox credentials saved (four MMPAY_* secrets)
+- [x] Sandbox-only lock and 1,000–500,000 MMK limits in the webhook and on `mmpay_payments`
+- [ ] Real signed sandbox webhook test — waits on the payment creation step; also shows whether MyanMyanPay enforces an IP allowlist
+- [ ] Two `audit-probe` rows in `mmpay_webhook_events` — waits on the owner's decision to delete
 - [ ] Payment creation (QR) step and customer UI — not requested yet; no payment row exists until then

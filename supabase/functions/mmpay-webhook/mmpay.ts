@@ -57,6 +57,22 @@ export type MmpayWebhook = z.infer<typeof MmpayWebhookSchema>;
 export const mmpayEnvironment = (secretKey: string, publishableKey = ""): "sandbox" | "live" =>
   secretKey.includes("_test_") || publishableKey.includes("_test_") ? "sandbox" : "live";
 
+// Sandbox lock: both keys must be test keys. Anything else counts as production, which is disabled.
+export const mmpayTestKeysOnly = (secretKey: string, publishableKey: string) =>
+  secretKey.includes("_test_") && publishableKey.includes("_test_");
+
+// Deposit limits confirmed by the owner (whole MMK). public.mmpay_payments carries the same limits as constraints.
+export const MMPAY_MIN_DEPOSIT = 1000;
+export const MMPAY_MAX_DEPOSIT = 500000;
+
+export function depositProblem(amount: number, currency: string): string | null {
+  if (currency.trim().toUpperCase() !== "MMK") return "currency is not MMK";
+  if (!Number.isInteger(amount)) return "amount is not whole MMK";
+  if (amount < MMPAY_MIN_DEPOSIT) return `amount is below the ${MMPAY_MIN_DEPOSIT} MMK minimum`;
+  if (amount > MMPAY_MAX_DEPOSIT) return `amount is above the ${MMPAY_MAX_DEPOSIT} MMK maximum`;
+  return null;
+}
+
 export interface MmpayConfig { appId: string; publishableKey: string; secretKey: string; apiBaseUrl: string }
 
 // "Get Payment Information", mirroring the SDK: handshake for a one-time token, then /payments/get.

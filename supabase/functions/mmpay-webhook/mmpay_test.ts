@@ -1,7 +1,7 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import { createHmac } from "node:crypto";
 import {
-  fetchMmpayPayment, mmpayEnvironment, mmpaySignature, MmpayWebhookSchema, recheckProblem, verifyMmpaySignature,
+  depositProblem, fetchMmpayPayment, mmpayEnvironment, mmpayTestKeysOnly, mmpaySignature, MmpayWebhookSchema, recheckProblem, verifyMmpaySignature,
 } from "./mmpay.ts";
 
 const SECRET = "sk_test_unit";
@@ -76,4 +76,17 @@ Deno.test("test keys use the sandbox endpoints with a handshake token", async ()
   assertEquals(calls.map((c) => c.url), ["https://api.example/payments/sandbox-handshake", "https://api.example/payments/sandbox-get"]);
   assertEquals(calls[1].headers["X-Mmpay-Btoken"], "tok");
   assertEquals(calls[1].headers["X-Mmpay-Signature"], await mmpaySignature(SECRET, calls[1].headers["X-Mmpay-Nonce"], calls[1].body));
+});
+
+Deno.test("deposit limits are 1,000 to 500,000 whole MMK", () => {
+  assertEquals([1000, 250000, 500000].map((a) => depositProblem(a, "MMK")), [null, null, null]);
+  assertEquals(depositProblem(999, "MMK"), "amount is below the 1000 MMK minimum");
+  assertEquals(depositProblem(500001, "MMK"), "amount is above the 500000 MMK maximum");
+  assertEquals(depositProblem(1500.5, "MMK"), "amount is not whole MMK");
+  assertEquals(depositProblem(5000, "USD"), "currency is not MMK");
+});
+
+Deno.test("only a pair of test keys counts as sandbox", () => {
+  assertEquals(mmpayTestKeysOnly("sk_test_a", "pk_test_a"), true);
+  assertEquals([mmpayTestKeysOnly("sk_live_a", "pk_test_a"), mmpayTestKeysOnly("sk_test_a", "pk_live_a"), mmpayTestKeysOnly("sk_test_a", "")], [false, false, false]);
 });
