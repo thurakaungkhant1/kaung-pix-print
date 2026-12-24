@@ -1659,6 +1659,125 @@ export type Database = {
         }
         Relationships: []
       }
+      mmpay_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          credited_at: string | null
+          currency: string
+          environment: string
+          id: string
+          method: string | null
+          order_id: string
+          provider_status: string | null
+          refund_reported_at: string | null
+          review_reason: string | null
+          status: string
+          transaction_ref_id: string | null
+          updated_at: string
+          user_id: string
+          vendor: string | null
+          vendor_qr_ref_id: string | null
+          wallet_transaction_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          credited_at?: string | null
+          currency?: string
+          environment?: string
+          id?: string
+          method?: string | null
+          order_id: string
+          provider_status?: string | null
+          refund_reported_at?: string | null
+          review_reason?: string | null
+          status?: string
+          transaction_ref_id?: string | null
+          updated_at?: string
+          user_id: string
+          vendor?: string | null
+          vendor_qr_ref_id?: string | null
+          wallet_transaction_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          credited_at?: string | null
+          currency?: string
+          environment?: string
+          id?: string
+          method?: string | null
+          order_id?: string
+          provider_status?: string | null
+          refund_reported_at?: string | null
+          review_reason?: string | null
+          status?: string
+          transaction_ref_id?: string | null
+          updated_at?: string
+          user_id?: string
+          vendor?: string | null
+          vendor_qr_ref_id?: string | null
+          wallet_transaction_id?: string | null
+        }
+        Relationships: []
+      }
+      mmpay_webhook_events: {
+        Row: {
+          body_sha256: string
+          delivery_count: number
+          detail: string | null
+          id: string
+          last_received_at: string
+          nonce: string | null
+          order_id: string | null
+          payload: Json | null
+          payment_id: string | null
+          provider_status: string | null
+          received_at: string
+          result: string | null
+          signature_mode: string | null
+          signature_valid: boolean
+          transaction_ref_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body_sha256: string
+          delivery_count?: number
+          detail?: string | null
+          id?: string
+          last_received_at?: string
+          nonce?: string | null
+          order_id?: string | null
+          payload?: Json | null
+          payment_id?: string | null
+          provider_status?: string | null
+          received_at?: string
+          result?: string | null
+          signature_mode?: string | null
+          signature_valid: boolean
+          transaction_ref_id?: string | null
+        }
+        Update: {
+          body_sha256?: string
+          delivery_count?: number
+          detail?: string | null
+          id?: string
+          last_received_at?: string
+          nonce?: string | null
+          order_id?: string | null
+          payload?: Json | null
+          payment_id?: string | null
+          provider_status?: string | null
+          received_at?: string
+          result?: string | null
+          signature_mode?: string | null
+          signature_valid?: boolean
+          transaction_ref_id?: string | null
+        }
+        Relationships: []
+      }
       mobile_operators: {
         Row: {
           code: string
@@ -3327,6 +3446,21 @@ export type Database = {
       mlbb_events_last_sync: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      mmpay_apply_webhook: {
+        Args: {
+          p_amount: number
+          p_currency: string
+          p_environment: string
+          p_event_id: string
+          p_method?: string
+          p_order_id: string
+          p_status: string
+          p_transaction_ref_id: string
+          p_vendor?: string
+          p_vendor_qr_ref_id?: string
+        }
+        Returns: Json
       }
       purchase_kg_reseller: {
         Args: {

@@ -55,3 +55,9 @@
 - [x] Admin > Seasonal Effects page with preview before saving; customer on/off switch in Account > About
 - [x] Verified phone + desktop as guest and with a temporary admin; test row and role removed afterwards
 - [ ] Real low-end Android phone / Capacitor app check — not possible from here; waits on the owner trying the published app
+
+## MyanMyanPay webhook
+- [x] `mmpay_payments`, `mmpay_webhook_events`, service-only `mmpay_apply_webhook`; existing tables and balances untouched
+- [x] `mmpay-webhook` deployed; signature unit tests pass; crediting rule checked with a throwaway account (removed)
+- [ ] Sandbox credentials (MMPAY_SECRET_KEY, MMPAY_APP_ID, MMPAY_PUBLISHABLE_KEY, MMPAY_API_BASE_URL) — waits on the owner; then a real sandbox webhook test
+- [ ] Payment creation (QR) step and customer UI — not requested yet; no payment row exists until then
