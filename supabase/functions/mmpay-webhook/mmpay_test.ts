@@ -48,6 +48,20 @@ Deno.test("re-check blocks a success that MyanMyanPay's record does not confirm"
   assertEquals(recheckProblem({ ...remote, orderId: "ORD-2" }, parsed, "MM1"), "order reference differs");
 });
 
+Deno.test("re-check compares MyanMyanPay's currency with the webhook currency", () => {
+  const parsed = MmpayWebhookSchema.parse(hook);
+  const remote = { orderId: "ORD-1", appId: "MM1", amount: 5000, status: "SUCCESS" };
+  assertEquals(recheckProblem({ ...remote, currency: "MMK" }, parsed, "MM1"), null);
+  assertEquals(recheckProblem({ ...remote, currency: " mmk " }, parsed, "MM1"), null);
+  assertEquals(recheckProblem({ ...remote, currency: "USD" }, parsed, "MM1"), "currency differs");
+  const usdHook = MmpayWebhookSchema.parse({ ...hook, currency: "USD" });
+  assertEquals(recheckProblem({ ...remote, currency: "MMK" }, usdHook, "MM1"), "currency differs");
+  assertEquals(recheckProblem({ ...remote, currency: "USD" }, usdHook, "MM1"), null);
+  // The documented Get Payment response has no currency: only MMK is accepted then.
+  assertEquals(recheckProblem(remote, parsed, "MM1"), null);
+  assertEquals(recheckProblem(remote, usdHook, "MM1"), "currency not confirmed by MyanMyanPay");
+});
+
 Deno.test("test keys use the sandbox endpoints with a handshake token", async () => {
   assertEquals(mmpayEnvironment("sk_test_x"), "sandbox");
   assertEquals(mmpayEnvironment("sk_live_x", "pk_live_x"), "live");

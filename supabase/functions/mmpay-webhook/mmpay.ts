@@ -87,11 +87,25 @@ export async function fetchMmpayPayment(cfg: MmpayConfig, orderId: string, fetch
   return await post(sandbox ? "sandbox-get" : "get", payload, nonce, hs.token);
 }
 
+// MyanMyanPay settles in MMK only (SDK types: currency: 'MMK'), and the documented
+// "Get Payment Information" response lists no currency field.
+export const MMPAY_DEFAULT_CURRENCY = "MMK";
+const currencyCode = (v: unknown) => (typeof v === "string" ? v.trim().toUpperCase() : "");
+
 // A webhook SUCCESS is credited only when MyanMyanPay's own record agrees with it and with our app ID.
 export function recheckProblem(remote: Record<string, unknown>, hook: MmpayWebhook, appId: string): string | null {
   if (remote.orderId !== hook.orderId) return "order reference differs";
   if (remote.appId !== appId) return "application ID differs";
   if (remote.status !== "SUCCESS") return `MyanMyanPay reports status ${String(remote.status)}`;
   if (Number(remote.amount) !== hook.amount) return "amount differs";
+  // Currency: the remote value must match when MyanMyanPay sends one; when it sends none,
+  // only the documented currency is accepted, so an unconfirmed currency never credits.
+  const remoteCurrency = currencyCode(remote.currency);
+  const hookCurrency = currencyCode(hook.currency);
+  if (remoteCurrency) {
+    if (remoteCurrency !== hookCurrency) return "currency differs";
+  } else if (hookCurrency !== MMPAY_DEFAULT_CURRENCY) {
+    return "currency not confirmed by MyanMyanPay";
+  }
   return null;
 }
